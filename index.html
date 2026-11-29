@@ -77,7 +77,20 @@ body.over #rem{animation:blink 1s steps(1) infinite}
 
 
 /* result */
-#result{justify-content:center;gap:4px}
+#result{gap:4px;overflow-y:auto;padding-top:max(env(safe-area-inset-top),28px)}
+.key{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+.keyrow{padding:0 0 12px}
+.rev{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.rev h3{font-size:18px;margin:0 0 8px}
+#rstat{color:var(--mute);font-size:15px;margin:0 0 10px}
+#rstat.err{color:#ff8a8a}
+audio{width:100%;margin:4px 0 10px}
+.racts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.racts button{font-size:15px;min-height:44px}
+.min{display:grid;grid-template-columns:4.2em 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.7;-webkit-user-select:text;user-select:text}
+.min b{color:var(--mute);font-weight:500;font-size:14px;padding-top:2px}
+.min p{margin:0}.min p.empty{color:var(--mute)}
+.mark{border-top:2px solid #ff6b6b;color:#ff8a8a;font-size:14px;padding:6px 0 0;margin-top:-1px}
 #result h2{font-size:18px;font-weight:600;color:var(--mute);margin:0}
 .verdict{font-size:clamp(30px,9vw,48px);font-weight:700;line-height:1.1;margin:4px 0 2px}
 .diff{font-size:clamp(64px,20vw,140px);font-weight:500;line-height:1;letter-spacing:-.03em;margin:6px 0 18px}
@@ -112,6 +125,11 @@ body.over #rem{animation:blink 1s steps(1) infinite}
   <div class="row"><label for="w1">注意（琥珀）</label><select id="w1"></select></div>
   <div class="row"><label for="w2">最後（赤）</label><select id="w2"></select></div>
   <div class="row"><label id="sndl">合図の音</label><button class="sw" id="snd" aria-labelledby="sndl" aria-pressed="true"></button></div>
+  <div class="row"><label id="recl">録音して文字起こし</label><button class="sw" id="rec" aria-labelledby="recl" aria-pressed="false"></button></div>
+  <div class="keyrow" id="keyrow" hidden>
+    <input class="key" id="key" type="password" autocomplete="off" placeholder="OpenAI APIキー（sk-…）" aria-label="OpenAI APIキー">
+    <p class="note" style="text-align:left">キーはこのiPhoneの中だけに保存します。録音は終了後にOpenAIへ送って文字起こしします（約90分まで）。</p>
+  </div>
   <p class="note">マナーモード中は音が鳴りません。画面の色の変化で知らせます。</p>
   <button id="go">スタート</button>
 </section>
@@ -154,6 +172,17 @@ body.over #rem{animation:blink 1s steps(1) infinite}
     <button id="back">設定に戻る</button>
     <button id="again">もう一度</button>
   </div>
+  <div class="rev" id="rev" hidden>
+    <h3>振り返り</h3>
+    <p id="rstat"></p>
+    <audio id="raud" controls playsinline hidden></audio>
+    <div class="racts">
+      <button id="rtx" hidden>文字起こしする</button>
+      <button id="rcopy" hidden>文字起こしをコピー</button>
+      <button id="rshare" hidden>音声を保存・共有</button>
+    </div>
+    <div id="rlist"></div>
+  </div>
 </section>
 
 <script>
@@ -162,7 +191,8 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const PRESETS=[3,5,8,10,15,20,30,45,60,90,120];
 const WARNS=[1,2,3,5,10,15];
-let cfg=Object.assign({min:15,w1:5,w2:1,sound:true},store.get('tt_cfg',{}));
+let cfg=Object.assign({min:15,w1:5,w2:1,sound:true,rec:false},store.get('tt_cfg',{}));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let run=store.get('tt_run',null); // {dur,startAt,pausedAcc,pauseAt,fired:[]}
 
 const pad=n=>String(n).padStart(2,'0');
@@ -177,6 +207,8 @@ function drawSetup(){
   const opt=(sel,v)=>WARNS.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w} 分</option>`).join('');
   $('w1').innerHTML=opt('w1',cfg.w1);$('w2').innerHTML=opt('w2',cfg.w2);
   $('snd').setAttribute('aria-pressed',cfg.sound);
+  $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec;
+  $('key').value=store.get('tt_key','');
 }
 function setMin(v){cfg.min=Math.min(300,Math.max(1,v));store.set('tt_cfg',cfg);drawSetup()}
 $('m5').onclick=()=>setMin(cfg.min-5);$('m1').onclick=()=>setMin(cfg.min-1);
@@ -184,6 +216,8 @@ $('p1').onclick=()=>setMin(cfg.min+1);$('p5').onclick=()=>setMin(cfg.min+5);
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)setMin(+b.dataset.m)};
 $('w1').onchange=e=>{cfg.w1=+e.target.value;store.set('tt_cfg',cfg)};
 $('w2').onchange=e=>{cfg.w2=+e.target.value;store.set('tt_cfg',cfg)};
+$('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
+$('key').onchange=e=>store.set('tt_key',e.target.value.trim());
 $('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();beep(1)}};
 
 /* ---- sound ---- */
@@ -197,6 +231,36 @@ function beep(n=1,long=false){
     o.start(t);o.stop(t+(long?.95:.25))}}catch(e){}
 }
 
+/* ---- recording ---- */
+let rec=null,chunks=[],recOffset=0,stream=null;
+async function startRec(){
+  if(!cfg.rec)return;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
+    const mimeType=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    rec=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},mimeType?{mimeType}:{}));
+    chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    recOffset=run?elapsed(Date.now()):0;
+    rec.start(1000);
+  }catch(e){rec=null;stopStream();alertRec('マイクを使えなかったため、録音していません')}
+}
+function stopStream(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
+function stopRec(){
+  return new Promise(res=>{
+    if(!rec){res(null);return}
+    const r=rec;rec=null;
+    r.onstop=()=>{stopStream();const type=r.mimeType||(chunks[0]&&chunks[0].type)||'audio/mp4';res(chunks.length?new Blob(chunks,{type}):null)};
+    try{r.state==='inactive'?r.onstop():r.stop()}catch(e){stopStream();res(null)}
+  });
+}
+let recNote='';function alertRec(t){recNote=t}
+const idb={
+  db(){return new Promise((ok,ng)=>{const q=indexedDB.open('tt',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)})},
+  async put(k,v){try{const d=await this.db();await new Promise((ok,ng)=>{const t=d.transaction('a','readwrite');t.objectStore('a').put(v,k);t.oncomplete=ok;t.onerror=()=>ng(t.error)})}catch(e){}},
+  async get(k){try{const d=await this.db();return await new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+};
+
 /* ---- wake lock ---- */
 let wl=null;
 async function keepAwake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
@@ -209,12 +273,13 @@ function save(){store.set('tt_run',run)}
 function start(){
   unlock();
   run={dur:cfg.min*60000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[]};
-  save();show();keepAwake();
+  save();show();keepAwake();recNote='';startRec();
 }
 function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function togglePause(){
   if(!run)return;unlock();const now=Date.now();
-  if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0}else run.pauseAt=now;
+  if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0;try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}}
+  else{run.pauseAt=now;try{rec&&rec.state==='recording'&&rec.pause()}catch(e){}}
   save();tick();
 }
 function adjust(min){if(!run)return;run.dur=Math.max(60000,run.dur+min*60000);
@@ -224,9 +289,65 @@ function adjust(min){if(!run)return;run.dur=Math.max(60000,run.dur+min*60000);
 function finish(){
   if(!run)return;const now=Date.now(),el=elapsed(now);
   const pa=run.pausedAcc+(run.pauseAt?now-run.pauseAt:0);
-  const r={dur:run.dur,el,pa,startAt:run.startAt,endAt:now};
+  const hadRec=!!rec;
+  const r={dur:run.dur,el,pa,startAt:run.startAt,endAt:now,recOffset,audio:hadRec,segs:null,note:recNote};
   run=null;store.set('tt_run',null);store.set('tt_last',r);letSleep();
   document.body.className='';showResult(r);
+  if(hadRec){
+    setStat('録音を保存しています…');
+    stopRec().then(async blob=>{
+      if(!blob){r.audio=false;store.set('tt_last',r);drawRev(r);return}
+      await idb.put('audio',blob);drawRev(r,blob);
+      if(store.get('tt_key',''))transcribe(r,blob);
+    });
+  }
+}
+function setStat(t,err){$('rstat').textContent=t;$('rstat').className=err?'err':''}
+let lastBlob=null;
+function drawRev(r,blob){
+  const has=r.audio||r.note;$('rev').hidden=!has;if(!has)return;
+  if(blob){lastBlob=blob;const a=$('raud');try{a.src=URL.createObjectURL(blob)}catch(e){}a.hidden=false;$('rshare').hidden=false}
+  $('rtx').hidden=!(r.audio&&!r.segs);
+  $('rcopy').hidden=!r.segs;
+  if(r.note&&!r.audio)setStat(r.note,true);
+  else if(r.segs)setStat('文字起こし済み。1分ごとにまとめています。');
+  else if(r.audio&&!store.get('tt_key',''))setStat('APIキーが未設定です。設定画面でキーを入れてから「文字起こしする」を押してください。');
+  else if(r.audio&&$('rstat').className!=='err'&&!$('rstat').textContent.includes('中'))setStat('録音があります。');
+  drawList(r);
+}
+function drawList(r){
+  if(!r.segs){$('rlist').innerHTML='';return}
+  const total=Math.max(r.el,...r.segs.map(x=>x.end*1000+r.recOffset));
+  const mins=Math.max(1,Math.ceil(total/60000));
+  const buckets=Array.from({length:mins},()=>[]);
+  r.segs.forEach(x=>{const t=x.start*1000+r.recOffset;buckets[Math.min(mins-1,Math.floor(t/60000))].push(x.text.trim())});
+  const endMin=r.dur/60000;
+  $('rlist').innerHTML=buckets.map((b,i)=>{
+    const mark=(i===endMin&&i>0)?'<div class="mark">ここで持ち時間終了（'+esc(fmt(r.dur,false))+'）</div>':'';
+    const txt=b.filter(Boolean).join('');
+    return mark+'<div class="min num"><b>'+i+':00〜</b><p class="'+(txt?'':'empty')+'">'+(txt?esc(txt):'（発言なし）')+'</p></div>';
+  }).join('');
+}
+async function transcribe(r,blob){
+  const key=store.get('tt_key','');
+  if(!key){drawRev(r,blob);return}
+  if(blob.size>25*1024*1024){setStat('録音が大きすぎて送れません（25MBまで）。音声を保存して、別の方法で文字起こししてください。',true);return}
+  setStat('文字起こし中…（1〜2分かかることがあります）');$('rtx').hidden=true;
+  try{
+    const ext=/webm/.test(blob.type)?'webm':'m4a';
+    const fd=new FormData();
+    fd.append('file',blob,'talk.'+ext);fd.append('model','whisper-1');fd.append('language','ja');
+    fd.append('response_format','verbose_json');fd.append('timestamp_granularities[]','segment');
+    const res=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+    r.segs=(j.segments||[]).map(x=>({start:+x.start||0,end:+x.end||0,text:String(x.text||'')}));
+    if(!r.segs.length&&j.text)r.segs=[{start:0,end:r.el/1000,text:String(j.text)}];
+    store.set('tt_last',r);setStat('');drawRev(r,blob);
+  }catch(e){setStat('文字起こしに失敗しました：'+e.message,true);$('rtx').hidden=false}
+}
+function transcriptText(r){
+  return r.segs.map(x=>'['+fmt(x.start*1000+r.recOffset,false)+'] '+x.text.trim()).join('\n');
 }
 function showResult(r){
   $('setup').hidden=true;$('run').hidden=true;$('result').hidden=false;
@@ -239,6 +360,8 @@ function showResult(r){
   $('rel').textContent=fmt(r.el,false);
   $('rse').textContent=clock(new Date(r.startAt))+' → '+clock(new Date(r.endAt));
   $('rpa').textContent=r.pa>=1000?fmt(r.pa,false):'なし';
+  setStat('');$('raud').hidden=true;$('rshare').hidden=true;$('rlist').innerHTML='';
+  drawRev(r);
 }
 
 function tick(){
@@ -273,6 +396,14 @@ $('pp').onclick=togglePause;
 $('minus').onclick=()=>adjust(-1);
 $('plus').onclick=()=>adjust(1);
 $('end').onclick=finish;
+$('rtx').onclick=async()=>{const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
+$('rcopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.segs)return;
+  const head='持ち時間 '+fmt(r.dur,false)+' / 実際 '+fmt(r.el,false)+'\n';
+  try{await navigator.clipboard.writeText(head+transcriptText(r));setStat('コピーしました。')}catch(e){setStat('コピーできませんでした',true)}};
+$('rshare').onclick=async()=>{const b=lastBlob||await idb.get('audio');if(!b)return;
+  const ext=/webm/.test(b.type)?'webm':'m4a';const f=new File([b],'講話_'+new Date().toISOString().slice(0,10)+'.'+ext,{type:b.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 
 drawSetup();show();if(run)keepAwake();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
