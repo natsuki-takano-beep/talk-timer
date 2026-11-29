@@ -75,6 +75,20 @@ body.over #rem{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){body.over #rem{animation:none}}
 
+
+/* result */
+#result{justify-content:center;gap:4px}
+#result h2{font-size:18px;font-weight:600;color:var(--mute);margin:0}
+.verdict{font-size:clamp(30px,9vw,48px);font-weight:700;line-height:1.1;margin:4px 0 2px}
+.diff{font-size:clamp(64px,20vw,140px);font-weight:500;line-height:1;letter-spacing:-.03em;margin:6px 0 18px}
+.res.over .diff,.res.over .verdict{color:#ff6b6b}
+.res.ok .diff,.res.ok .verdict{color:#7ee2a8}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0 16px;font-size:20px;border-top:1px solid var(--line);padding-top:12px}
+.kv dt{color:var(--mute);font-size:15px;align-self:center}.kv dd{margin:0;text-align:right;padding:6px 0}
+.rbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.rbtn button{min-height:58px;font-size:18px;font-weight:600}
+#again{background:var(--ink);color:var(--bg);border:0}
+
 @media (orientation:landscape) and (max-height:560px){
  #rem{font-size:min(40vh,26vw)} #rem.h{font-size:min(32vh,19vw)}
  .top{font-size:20px}.sub{margin:4px 0 6px;font-size:20px}
@@ -122,6 +136,23 @@ body.over #rem{animation:blink 1s steps(1) infinite}
     <button id="pp">一時停止</button>
     <button id="plus">＋1分</button>
     <button id="end">終了</button>
+  </div>
+</section>
+
+<section id="result" class="wrap res" hidden>
+  <h2>結果</h2>
+  <div class="verdict" id="rv">時間内</div>
+  <div class="diff num" id="rd">0:00</div>
+  <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
+  <dl class="kv num">
+    <dt>持ち時間</dt><dd id="rdu">-</dd>
+    <dt>実際にかかった時間</dt><dd id="rel">-</dd>
+    <dt>開始 → 終了</dt><dd id="rse">-</dd>
+    <dt>一時停止していた時間</dt><dd id="rpa">-</dd>
+  </dl>
+  <div class="rbtn">
+    <button id="back">設定に戻る</button>
+    <button id="again">もう一度</button>
   </div>
 </section>
 
@@ -180,7 +211,7 @@ function start(){
   run={dur:cfg.min*60000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[]};
   save();show();keepAwake();
 }
-function show(){$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
+function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function togglePause(){
   if(!run)return;unlock();const now=Date.now();
   if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0}else run.pauseAt=now;
@@ -190,7 +221,25 @@ function adjust(min){if(!run)return;run.dur=Math.max(60000,run.dur+min*60000);
   const r=run.dur-elapsed(Date.now());
   run.fired=run.fired.filter(k=>k==='w1'?r<=cfg.w1*60000:k==='w2'?r<=cfg.w2*60000:k==='0'?r<=0:true);
   save();tick()}
-function finish(){run=null;store.set('tt_run',null);letSleep();show()}
+function finish(){
+  if(!run)return;const now=Date.now(),el=elapsed(now);
+  const pa=run.pausedAcc+(run.pauseAt?now-run.pauseAt:0);
+  const r={dur:run.dur,el,pa,startAt:run.startAt,endAt:now};
+  run=null;store.set('tt_run',null);store.set('tt_last',r);letSleep();
+  document.body.className='';showResult(r);
+}
+function showResult(r){
+  $('setup').hidden=true;$('run').hidden=true;$('result').hidden=false;
+  const d=r.el-r.dur,over=d>=1000;
+  $('result').className='wrap res '+(over?'over':'ok');
+  $('rv').textContent=over?'時間を超過':'時間内に終了';
+  $('rdl').textContent=over?'超過した時間':'残っていた時間';
+  $('rd').textContent=(over?'+':'')+fmt(Math.abs(d),false);
+  $('rdu').textContent=fmt(r.dur,false);
+  $('rel').textContent=fmt(r.el,false);
+  $('rse').textContent=clock(new Date(r.startAt))+' → '+clock(new Date(r.endAt));
+  $('rpa').textContent=r.pa>=1000?fmt(r.pa,false):'なし';
+}
 
 function tick(){
   const nowD=new Date();$('now').textContent=clock(nowD);
@@ -217,6 +266,8 @@ function tick(){
 setInterval(tick,250);
 
 $('go').onclick=start;
+$('back').onclick=()=>show();
+$('again').onclick=()=>{const l=store.get('tt_last',null);if(l)cfg.min=Math.round(l.dur/60000);start()};
 $('tap').onclick=togglePause;
 $('pp').onclick=togglePause;
 $('minus').onclick=()=>adjust(-1);
