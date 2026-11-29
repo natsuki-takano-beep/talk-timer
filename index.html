@@ -66,9 +66,6 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);borde
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px}
 .ctl button{background:#ffffff14;border-color:#ffffff22;padding:0 6px;font-size:16px}
 #pp{font-weight:700}
-#end{position:relative;overflow:hidden}
-#end i{position:absolute;inset:0;width:0;background:#ffffff40;transition:none}
-#end.hold i{width:100%;transition:width .8s linear}
 
 body.warn{background:var(--warn)}
 body.final{background:var(--final)}
@@ -124,7 +121,7 @@ body.over #rem{animation:blink 1s steps(1) infinite}
     <button id="minus">−1分</button>
     <button id="pp">一時停止</button>
     <button id="plus">＋1分</button>
-    <button id="end">終了<i></i></button>
+    <button id="end">終了</button>
   </div>
 </section>
 
@@ -224,12 +221,7 @@ $('tap').onclick=togglePause;
 $('pp').onclick=togglePause;
 $('minus').onclick=()=>adjust(-1);
 $('plus').onclick=()=>adjust(1);
-let holdT=null;const endB=$('end');
-const cancelHold=()=>{clearTimeout(holdT);endB.classList.remove('hold')};
-endB.addEventListener('pointerdown',e=>{e.preventDefault();endB.classList.add('hold');holdT=setTimeout(()=>{cancelHold();finish()},800)});
-['pointerup','pointerleave','pointercancel'].forEach(t=>endB.addEventListener(t,cancelHold));
-endB.addEventListener('click',()=>{if(!endB.classList.contains('hold'))endB.firstChild.textContent='長押しで終了';setTimeout(()=>endB.firstChild.textContent='終了',1500)});
-endB.addEventListener('contextmenu',e=>e.preventDefault());
+$('end').onclick=finish;
 
 drawSetup();show();if(run)keepAwake();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
