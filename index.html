@@ -47,6 +47,9 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);borde
 .note{color:var(--mute);font-size:13px;margin:12px 0 4px;text-align:center}
 .ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 10px}
 .ms button{font-size:16px;padding:6px 8px;line-height:1.3}
+.ms4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ms4 button{font-size:15px;padding:6px 4px}
+.step button.w{width:auto;min-width:104px}
 .ms button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ms button small{display:block;font-size:13px;opacity:.75}
 .sec{font-size:13px;color:var(--mute);margin:6px 0 6px}
@@ -122,12 +125,18 @@ audio{width:100%;margin:4px 0 10px}
   <h1>持ち時間</h1>
   <p class="sec">モーニングセミナーの枠から選ぶ</p>
   <div class="ms" id="ms"></div>
-  <div class="big num"><span id="smin">15</span><small>分</small></div>
-  <div class="step">
+  <p class="sec">シェア会の枠から選ぶ</p>
+  <div class="ms ms4" id="sh"></div>
+  <div class="big num" id="sbig"></div>
+  <div class="step" id="stepL">
     <button id="m5" aria-label="5分減らす">−5</button>
     <button id="m1" aria-label="1分減らす">−1</button>
     <button id="p1" aria-label="1分増やす">＋1</button>
     <button id="p5" aria-label="5分増やす">＋5</button>
+  </div>
+  <div class="step" id="stepS" hidden>
+    <button class="w" id="m10" aria-label="10秒減らす">−10秒</button>
+    <button class="w" id="p10" aria-label="10秒増やす">＋10秒</button>
   </div>
   <div class="row"><label for="w1">注意（琥珀）</label><select id="w1"></select></div>
   <div class="row"><label for="w2">最後（赤）</label><select id="w2"></select></div>
@@ -200,9 +209,17 @@ audio{width:100%;margin:4px 0 10px}
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const MS=[{n:'会長挨拶',m:5},{n:'会員スピーチ',m:5},{n:'講話',m:30},{n:'講話',m:35},{n:'講話',m:40}];
-const WARNS=[1,2,3,5,10,15];
-let cfg=Object.assign({min:15,w1:5,w2:1,sound:true,rec:false,label:''},store.get('tt_cfg',{}));
+const MS=[{n:'会長挨拶',s:300},{n:'会員スピーチ',s:300},{n:'講話',s:1800},{n:'講話',s:2100},{n:'講話',s:2400}];
+const SH=[{n:'シェア会',s:30},{n:'シェア会',s:60},{n:'シェア会',s:90},{n:'シェア会',s:120}];
+const WARNS=[5,10,15,20,30,60,120,180,300,600,900]; // 秒
+let cfg=Object.assign({sound:true,rec:false,label:''},store.get('tt_cfg',{}));
+if(cfg.sec==null)cfg.sec=(cfg.min||15)*60;
+if(cfg.w1s==null)cfg.w1s=(cfg.w1||5)*60;
+if(cfg.w2s==null)cfg.w2s=(cfg.w2||1)*60;
+if(!cfg.mode)cfg.mode='normal';
+const durText=s=>{const m=s/60|0,x=s%60;return !m?x+'秒':!x?m+'分':x===30?m+'分半':m+'分'+x+'秒'};
+const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<small>分</small>':m+'<small>分</small>'+x+'<small>秒</small>'};
+const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let run=store.get('tt_run',null); // {dur,startAt,pausedAcc,pauseAt,fired:[]}
 
@@ -213,22 +230,28 @@ function fmt(ms,showH){const s=Math.max(0,ms)/1000|0,h=s/3600|0,m=(s%3600)/60|0,
 
 /* ---- setup ---- */
 function drawSetup(){
-  $('smin').textContent=cfg.min;
-  $('ms').innerHTML=MS.map((p,i)=>`<button data-i="${i}" class="${p.n===cfg.label&&p.m===cfg.min?'on':''}">${p.n}<small>${p.m}分</small></button>`).join('');
+  $('sbig').innerHTML=durHTML(cfg.sec);
+  const pb=(list,mode)=>list.map((p,i)=>`<button data-i="${i}" class="${cfg.mode===mode&&p.n===cfg.label&&p.s===cfg.sec?'on':''}">${p.n}<small>${durText(p.s)}</small></button>`).join('');
+  $('ms').innerHTML=pb(MS,'normal');$('sh').innerHTML=pb(SH,'share');
+  const sh=cfg.mode==='share';$('stepL').hidden=sh;$('stepS').hidden=!sh;
   if(cfg.rec)$('adv').open=true;
-  const opt=(sel,v)=>WARNS.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w} 分</option>`).join('');
-  $('w1').innerHTML=opt('w1',cfg.w1);$('w2').innerHTML=opt('w2',cfg.w2);
+  const opt=v=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
+    return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
+  $('w1').innerHTML=opt(cfg.w1s);$('w2').innerHTML=opt(cfg.w2s);
   $('snd').setAttribute('aria-pressed',cfg.sound);
   $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec;
   $('key').value=store.get('tt_key','');
 }
-function setMin(v,label=''){cfg.label=label;cfg.min=Math.min(300,Math.max(1,v));store.set('tt_cfg',cfg);drawSetup()}
-$('m5').onclick=()=>setMin(cfg.min-5);$('m1').onclick=()=>setMin(cfg.min-1);
-$('p1').onclick=()=>setMin(cfg.min+1);$('p5').onclick=()=>setMin(cfg.min+5);
+function setSec(v,label='',mode=cfg.mode){cfg.label=label;cfg.mode=mode;cfg.sec=Math.min(18000,Math.max(mode==='share'?10:60,v));store.set('tt_cfg',cfg);drawSetup()}
+$('m5').onclick=()=>setSec(cfg.sec-300);$('m1').onclick=()=>setSec(cfg.sec-60);
+$('p1').onclick=()=>setSec(cfg.sec+60);$('p5').onclick=()=>setSec(cfg.sec+300);
+$('m10').onclick=()=>setSec(cfg.sec-10);$('p10').onclick=()=>setSec(cfg.sec+10);
 $('ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=MS[+b.dataset.i];
-  if(p.m<=5){cfg.w1=2;cfg.w2=1}else{cfg.w1=5;cfg.w2=1}setMin(p.m,p.n)};
-$('w1').onchange=e=>{cfg.w1=+e.target.value;store.set('tt_cfg',cfg)};
-$('w2').onchange=e=>{cfg.w2=+e.target.value;store.set('tt_cfg',cfg)};
+  cfg.w1s=p.s<=300?120:300;cfg.w2s=60;setSec(p.s,p.n,'normal')};
+$('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=SH[+b.dataset.i];
+  cfg.w1s=p.s<=30?10:30;cfg.w2s=p.s<=30?5:10;setSec(p.s,p.n,'share')};
+$('w1').onchange=e=>{cfg.w1s=+e.target.value;store.set('tt_cfg',cfg)};
+$('w2').onchange=e=>{cfg.w2s=+e.target.value;store.set('tt_cfg',cfg)};
 $('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
 $('key').onchange=e=>store.set('tt_key',e.target.value.trim());
 $('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();beep(1)}};
@@ -285,7 +308,7 @@ const elapsed=now=>now-run.startAt-run.pausedAcc-(run.pauseAt?now-run.pauseAt:0)
 function save(){store.set('tt_run',run)}
 function start(){
   unlock();
-  run={dur:cfg.min*60000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||''};
+  run={dur:cfg.sec*1000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode};
   save();show();keepAwake();recNote='';startRec();
 }
 function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
@@ -295,15 +318,15 @@ function togglePause(){
   else{run.pauseAt=now;try{rec&&rec.state==='recording'&&rec.pause()}catch(e){}}
   save();tick();
 }
-function adjust(min){if(!run)return;run.dur=Math.max(60000,run.dur+min*60000);
+function adjust(sec){if(!run)return;run.dur=Math.max(10000,run.dur+sec*1000);
   const r=run.dur-elapsed(Date.now());
-  run.fired=run.fired.filter(k=>k==='w1'?r<=cfg.w1*60000:k==='w2'?r<=cfg.w2*60000:k==='0'?r<=0:true);
+  run.fired=run.fired.filter(k=>k==='w1'?r<=cfg.w1s*1000:k==='w2'?r<=cfg.w2s*1000:k==='0'?r<=0:true);
   save();tick()}
 function finish(){
   if(!run)return;const now=Date.now(),el=elapsed(now);
   const pa=run.pausedAcc+(run.pauseAt?now-run.pauseAt:0);
   const hadRec=!!rec;
-  const r={label:run.label,dur:run.dur,el,pa,startAt:run.startAt,endAt:now,recOffset,audio:hadRec,segs:null,note:recNote};
+  const r={label:run.label,mode:run.mode||'normal',dur:run.dur,el,pa,startAt:run.startAt,endAt:now,recOffset,audio:hadRec,segs:null,note:recNote};
   run=null;store.set('tt_run',null);store.set('tt_last',r);letSleep();
   document.body.className='';showResult(r);
   if(hadRec){
@@ -387,14 +410,15 @@ function tick(){
   if(r>0){remEl.textContent=fmt(r+999,showH);$('lbl').textContent=(run.label?run.label+'　':'')+'残り'}
   else{remEl.textContent='+'+fmt(-r,false);$('lbl').textContent=(run.label?run.label+'　':'')+'超過'}
   $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
-  const st=r<=0?'over':r<=cfg.w2*60000?'final':r<=cfg.w1*60000?'warn':'';
+  const st=r<=0?'over':r<=cfg.w2s*1000?'final':r<=cfg.w1s*1000?'warn':'';
+  $('minus').textContent=share()?'−10秒':'−1分';$('plus').textContent=share()?'＋10秒':'＋1分';
   document.body.className=st;
   $('paused').hidden=!run.pauseAt;$('pp').textContent=run.pauseAt?'再開':'一時停止';
   // 合図（走行中のみ）
   if(!run.pauseAt){
     const fire=(k,cond,f)=>{if(cond&&!run.fired.includes(k)){run.fired.push(k);save();f()}};
-    fire('w1',r<=cfg.w1*60000&&r>cfg.w2*60000,()=>beep(1));
-    fire('w2',r<=cfg.w2*60000&&r>0,()=>beep(2));
+    fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>beep(1));
+    fire('w2',r<=cfg.w2s*1000&&r>0,()=>beep(2));
     fire('0',r<=0,()=>beep(1,true));
     if(r<0){const k='o'+Math.floor(-r/60000);fire(k,-r>=60000,()=>beep(3))}
   }
@@ -403,11 +427,11 @@ setInterval(tick,250);
 
 $('go').onclick=start;
 $('back').onclick=()=>show();
-$('again').onclick=()=>{const l=store.get('tt_last',null);if(l){cfg.min=Math.round(l.dur/60000);cfg.label=l.label||''}start()};
+$('again').onclick=()=>{const l=store.get('tt_last',null);if(l){cfg.mode=l.mode||'normal';cfg.sec=Math.round(l.dur/1000);cfg.label=l.label||''}start()};
 $('tap').onclick=togglePause;
 $('pp').onclick=togglePause;
-$('minus').onclick=()=>adjust(-1);
-$('plus').onclick=()=>adjust(1);
+$('minus').onclick=()=>adjust(share()?-10:-60);
+$('plus').onclick=()=>adjust(share()?10:60);
 $('end').onclick=finish;
 $('rtx').onclick=async()=>{const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
 $('rcopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.segs)return;
