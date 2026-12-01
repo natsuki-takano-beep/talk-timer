@@ -10,7 +10,8 @@
 - 講話の練習用：録音して文字起こし（OpenAI APIキーが必要。設定の「講話の練習用」を開くと使える）。終了後、1分ごとに何を話したかと、持ち時間終了の位置を表示
 
 ## 使い方
-GitHub Pages の URL を iPhone の Safari で開き、共有 →「ホーム画面に追加」。
+https://speechtimer.ibashonoki-dx.jp/ を iPhone の Safari で開き、共有 →「ホーム画面に追加」。
+（旧URL https://natsuki-takano-beep.github.io/talk-timer/ は自動で転送されます）
 
 
 作成：株式会社イバショの樹DX（https://ibashonoki-dx.jp/）
