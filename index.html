@@ -160,7 +160,7 @@ audio{width:100%;margin:4px 0 10px}
     <p class="note" style="text-align:left">キーはこのiPhoneの中だけに保存します。録音は終了後にOpenAIへ送って文字起こしします（約90分まで）。</p>
   </div>
   </details>
-  <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a><br>お問い合わせ：<a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></p>
+  <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a><br>使われ方を知るため、匿名で利用回数を数えています（名前や話の中身は送りません）<br>お問い合わせ：<a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></p>
 </section>
 
 <section id="run" class="wrap" hidden>
@@ -232,6 +232,18 @@ const durText=s=>{const m=s/60|0,x=s%60;return !m?x+'秒':!x?m+'分':x===30?m+'�
 const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<small>分</small>':m+'<small>分</small>'+x+'<small>秒</small>'};
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v13';
+function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
+function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
+let flushing=false;
+function flushLog(){
+  const q=store.get('tt_q',[]);if(!LOG_URL||!q.length||flushing||navigator.onLine===false)return;
+  flushing=true;const batch=q.slice(0,100);
+  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId(),events:batch})})
+   .then(()=>{const now=store.get('tt_q',[]);store.set('tt_q',now.slice(batch.length))}).catch(()=>{}).finally(()=>{flushing=false});
+}
+addEventListener('online',flushLog);
 let run=store.get('tt_run',null); // {dur,base,startAt,pausedAcc,pauseAt,fired:[],n}
 if(run&&(!run.startAt||Date.now()-run.startAt>run.dur+7200000)){run=null;store.set('tt_run',null)} // 前日の押しっぱなしは捨てる
 
@@ -325,7 +337,7 @@ function save(){store.set('tt_run',run)}
 function start(){
   unlock();
   run={dur:cfg.sec*1000,base:cfg.sec*1000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode,n:1};
-  save();show();keepAwake();recNote='';startRec();
+  save();show();keepAwake();recNote='';startRec();logStart();
 }
 function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function nextPerson(){if(!run)return;unlock();
@@ -473,7 +485,7 @@ $('rshare').onclick=async()=>{const b=lastBlob||await idb.get('audio');if(!b)ret
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 
-drawSetup();show();if(run)keepAwake();
+drawSetup();show();if(run)keepAwake();setTimeout(flushLog,3000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
