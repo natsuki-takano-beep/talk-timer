@@ -17,4 +17,4 @@ https://speechtimer.ibashonoki-dx.jp/ を iPhone の Safari で開き、共有 �
 
 
 作成：株式会社イバショの樹DX（https://ibashonoki-dx.jp/）
-倫理法人会の公式アプリではありません。お問い合わせ：info@ibashonoki-dx.jp
+お問い合わせ：info@ibashonoki-dx.jp
