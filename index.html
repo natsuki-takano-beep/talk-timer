@@ -36,7 +36,7 @@ button:active{transform:scale(.97)}
 .big{font-size:clamp(64px,22vw,120px);font-weight:300;line-height:1;letter-spacing:-.03em;text-align:center;margin:10px 0 6px}
 .big small{font-size:.28em;letter-spacing:0;margin-left:.15em;color:var(--mute)}
 .step{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
-.step button{width:72px;font-size:20px}
+.step button{min-width:72px;padding:0 10px;font-size:20px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row label{color:var(--mute);font-size:16px}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
@@ -136,10 +136,10 @@ audio{width:100%;margin:4px 0 10px}
   <div class="ms ms4" id="sh"></div>
   <div class="big num" id="sbig"></div>
   <div class="step" id="stepL">
-    <button id="m5" aria-label="5分減らす">−5</button>
-    <button id="m1" aria-label="1分減らす">−1</button>
-    <button id="p1" aria-label="1分増やす">＋1</button>
-    <button id="p5" aria-label="5分増やす">＋5</button>
+    <button id="m5" aria-label="5分減らす">−5分</button>
+    <button id="m1" aria-label="1分減らす">−1分</button>
+    <button id="p1" aria-label="1分増やす">＋1分</button>
+    <button id="p5" aria-label="5分増やす">＋5分</button>
   </div>
   <div class="step" id="stepS" hidden>
     <button class="w" id="m10" aria-label="10秒減らす">−10秒</button>
