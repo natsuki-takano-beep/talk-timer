@@ -62,17 +62,18 @@ details.adv summary{color:var(--mute);font-size:15px;cursor:pointer;min-height:3
 /* run */
 #run{gap:6px}
 .top{display:flex;justify-content:space-between;gap:12px;font-size:clamp(18px,5vw,28px)}
-.top span{display:block;font-size:13px;color:var(--mute);letter-spacing:.02em}
+.top span{display:block;font-size:16px;color:var(--mute);letter-spacing:.02em}
 .top .r{text-align:right}
 .main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer}
-.lbl{font-size:clamp(16px,4.5vw,24px);color:var(--mute)}
+.lbl{font-size:clamp(20px,6vw,34px);color:var(--mute)}
+body.warn .lbl,body.final .lbl,body.over .lbl{font-weight:700}
 #rem{font-size:clamp(110px,33vw,340px);font-weight:500;line-height:1;letter-spacing:-.04em;white-space:nowrap}
 #rem.h{font-size:clamp(80px,23vw,240px)}
 #paused{font-size:18px;color:var(--ink);background:#0006;border-radius:20px;padding:4px 14px;margin-top:10px}
 .bar{height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:5px}
 .sub{display:flex;justify-content:space-between;font-size:clamp(18px,5vw,26px);margin:8px 0 10px}
-.sub span{font-size:13px;color:var(--mute);margin-right:6px}
+.sub span{font-size:16px;color:var(--mute);margin-right:6px}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px}
 .ctl button{background:#ffffff14;border-color:#ffffff22;padding:0 6px;font-size:16px}
 #pp{font-weight:700}
@@ -82,7 +83,7 @@ body.final{background:var(--final)}
 body.over{background:var(--over)}
 body.warn .lbl,body.final .lbl,body.over .lbl,body.warn .top span,body.final .top span,body.over .top span,body.warn .sub span,body.final .sub span,body.over .sub span{color:#ffffffc0}
 body.over #rem{animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:.35}}
+@keyframes blink{50%{opacity:.7}}
 @media (prefers-reduced-motion:reduce){body.over #rem{animation:none}}
 
 
@@ -108,6 +109,11 @@ audio{width:100%;margin:4px 0 10px}
 .res.ok .diff,.res.ok .verdict{color:#7ee2a8}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:0 16px;font-size:20px;border-top:1px solid var(--line);padding-top:12px}
 .kv dt{color:var(--mute);font-size:15px;align-self:center}.kv dd{margin:0;text-align:right;padding:6px 0}
+#end{position:relative;overflow:hidden;-webkit-touch-callout:none}
+#end i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff55;pointer-events:none}
+#end.hold i{width:100%;transition:width .4s linear}
+#next{width:100%;min-height:52px;margin-bottom:8px;font-size:18px;font-weight:700;background:#ffffff26;border-color:#ffffff40}
+.rnext{margin:0 0 16px}
 .rbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .rbtn button{min-height:58px;font-size:18px;font-weight:600}
 #again{background:var(--ink);color:var(--bg);border:0}
@@ -141,7 +147,7 @@ audio{width:100%;margin:4px 0 10px}
   </div>
   <button id="go">スタート</button>
   <details class="adv" id="sig"><summary>合図：<b id="sigsum"></b></summary>
-  <div class="row"><label for="w1">注意（琥珀）</label><select id="w1"></select></div>
+  <div class="row"><label for="w1">注意（オレンジ）</label><select id="w1"></select></div>
   <div class="row"><label for="w2">最後（赤）</label><select id="w2"></select></div>
   <div class="row"><label id="sndl">合図の音</label><button class="sw" id="snd" aria-labelledby="sndl" aria-pressed="true"></button></div>
   <p class="note" style="text-align:left">マナーモード中は音が鳴りません。画面の色の変化で知らせます。</p>
@@ -154,7 +160,7 @@ audio{width:100%;margin:4px 0 10px}
     <p class="note" style="text-align:left">キーはこのiPhoneの中だけに保存します。録音は終了後にOpenAIへ送って文字起こしします（約90分まで）。</p>
   </div>
   </details>
-  <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a></p>
+  <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a><br>倫理法人会の公式アプリではありません<br>お問い合わせ：<a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></p>
 </section>
 
 <section id="run" class="wrap" hidden>
@@ -162,21 +168,22 @@ audio{width:100%;margin:4px 0 10px}
     <div><span>現在時刻</span><b id="now">--:--</b></div>
     <div class="r"><span>終了予定</span><b id="eta">--:--</b></div>
   </div>
-  <div class="main" id="tap">
+  <div class="main">
     <div class="lbl" id="lbl">残り</div>
     <div id="rem" class="num">--:--</div>
-    <div id="paused" hidden>一時停止中 ・ タップで再開</div>
+    <div id="paused" hidden>一時停止中 ・「再開」で続けます</div>
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="sub num">
     <div><span>経過</span><b id="el">0:00</b></div>
     <div><span>持ち時間</span><b id="du">15:00</b></div>
   </div>
+  <button id="next" hidden>次の人へ</button>
   <div class="ctl">
     <button id="minus">−1分</button>
     <button id="pp">一時停止</button>
     <button id="plus">＋1分</button>
-    <button id="end">終了</button>
+    <button id="end" aria-label="終了（長押し）">終了<i></i></button>
   </div>
 </section>
 
@@ -185,6 +192,7 @@ audio{width:100%;margin:4px 0 10px}
   <div class="verdict" id="rv">時間内</div>
   <div class="diff num" id="rd">0:00</div>
   <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
+  <div class="rnext" id="rnextw"><p class="sec">次の枠をすぐ始める</p><div class="ms" id="rnext"></div></div>
   <dl class="kv num">
     <dt>持ち時間</dt><dd id="rdu">-</dd>
     <dt>実際にかかった時間</dt><dd id="rel">-</dd>
@@ -224,7 +232,8 @@ const durText=s=>{const m=s/60|0,x=s%60;return !m?x+'秒':!x?m+'分':x===30?m+'�
 const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<small>分</small>':m+'<small>分</small>'+x+'<small>秒</small>'};
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let run=store.get('tt_run',null); // {dur,startAt,pausedAcc,pauseAt,fired:[]}
+let run=store.get('tt_run',null); // {dur,base,startAt,pausedAcc,pauseAt,fired:[],n}
+if(run&&(!run.startAt||Date.now()-run.startAt>run.dur+7200000)){run=null;store.set('tt_run',null)} // 前日の押しっぱなしは捨てる
 
 const pad=n=>String(n).padStart(2,'0');
 const clock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
@@ -242,7 +251,7 @@ function drawSetup(){
     return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
   $('w1').innerHTML=opt(cfg.w1s);$('w2').innerHTML=opt(cfg.w2s);
   const t=w=>w<60?w+'秒':w/60+'分';
-  $('sigsum').textContent='残り'+t(cfg.w1s)+'で琥珀・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
+  $('sigsum').textContent='残り'+t(cfg.w1s)+'でオレンジ・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
   $('snd').setAttribute('aria-pressed',cfg.sound);
   $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec;
   $('key').value=store.get('tt_key','');
@@ -251,10 +260,10 @@ function setSec(v,label='',mode=cfg.mode){cfg.label=label;cfg.mode=mode;cfg.sec=
 $('m5').onclick=()=>setSec(cfg.sec-300);$('m1').onclick=()=>setSec(cfg.sec-60);
 $('p1').onclick=()=>setSec(cfg.sec+60);$('p5').onclick=()=>setSec(cfg.sec+300);
 $('m10').onclick=()=>setSec(cfg.sec-10);$('p10').onclick=()=>setSec(cfg.sec+10);
-$('ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=MS[+b.dataset.i];
-  cfg.w1s=p.s<=300?120:300;cfg.w2s=60;setSec(p.s,p.n,'normal')};
-$('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=SH[+b.dataset.i];
-  cfg.w1s=p.s<=30?10:30;cfg.w2s=p.s<=30?5:10;setSec(p.s,p.n,'share')};
+function pick(mode,i){if(mode==='share'){const p=SH[i];cfg.w1s=p.s<=30?10:30;cfg.w2s=p.s<=30?5:10;setSec(p.s,p.n,'share')}
+  else{const p=MS[i];cfg.w1s=p.s<=300?120:300;cfg.w2s=60;setSec(p.s,p.n,'normal')}}
+$('ms').onclick=e=>{const b=e.target.closest('button');if(b)pick('normal',+b.dataset.i)};
+$('sh').onclick=e=>{const b=e.target.closest('button');if(b)pick('share',+b.dataset.i)};
 $('w1').onchange=e=>{cfg.w1s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
 $('w2').onchange=e=>{cfg.w2s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
 $('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
@@ -263,9 +272,11 @@ $('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();i
 
 /* ---- sound ---- */
 let ac=null;
-function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlock,{passive:true});
 function beep(n=1,long=false){
   if(!cfg.sound||!ac)return;
+  try{if(ac.state!=='running')ac.resume()}catch(e){}
   try{for(let i=0;i<n;i++){const t=ac.currentTime+i*.32,o=ac.createOscillator(),g=ac.createGain();
     o.frequency.value=long?660:880;o.connect(g);g.connect(ac.destination);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.linearRampToValueAtTime(0,t+(long?.9:.22));
@@ -306,17 +317,20 @@ const idb={
 let wl=null;
 async function keepAwake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 function letSleep(){try{wl&&wl.release()}catch(e){}wl=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)keepAwake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(run)keepAwake()}});
 
 /* ---- run ---- */
 const elapsed=now=>now-run.startAt-run.pausedAcc-(run.pauseAt?now-run.pauseAt:0);
 function save(){store.set('tt_run',run)}
 function start(){
   unlock();
-  run={dur:cfg.sec*1000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode};
+  run={dur:cfg.sec*1000,base:cfg.sec*1000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode,n:1};
   save();show();keepAwake();recNote='';startRec();
 }
 function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
+function nextPerson(){if(!run)return;unlock();
+  Object.assign(run,{dur:run.base||run.dur,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],n:(run.n||1)+1});
+  try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}save();tick()}
 function togglePause(){
   if(!run)return;unlock();const now=Date.now();
   if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0;try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}}
@@ -396,6 +410,9 @@ function showResult(r){
   $('result').className='wrap res '+(over?'over':'ok');
   $('rv').textContent=over?'時間を超過':'時間内に終了';
   $('rdl').textContent=over?'超過した時間':'残っていた時間';
+  const L=r.mode==='share'?SH:MS,m=r.mode==='share'?'share':'normal';
+  $('rnext').className='ms'+(m==='share'?' ms4':'');
+  $('rnext').innerHTML=L.map((p,i)=>`<button data-m="${m}" data-i="${i}">${p.n}<small>${durText(p.s)}</small></button>`).join('');
   $('rd').textContent=(over?'+':'')+fmt(Math.abs(d),false);
   $('rdu').textContent=fmt(r.dur,false);
   $('rel').textContent=fmt(r.el,false);
@@ -412,10 +429,14 @@ function tick(){
   $('eta').textContent=clock(new Date(now+Math.max(0,r)));
   $('el').textContent=fmt(el,false);$('du').textContent=fmt(run.dur,false);
   const remEl=$('rem');remEl.classList.toggle('h',showH||r<=-3600000);
-  if(r>0){remEl.textContent=fmt(r+999,showH);$('lbl').textContent=(run.label?run.label+'　':'')+'残り'}
-  else{remEl.textContent='+'+fmt(-r,false);$('lbl').textContent=(run.label?run.label+'　':'')+'超過'}
-  $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
   const st=r<=0?'over':r<=cfg.w2s*1000?'final':r<=cfg.w1s*1000?'warn':'';
+  const tt=w=>w<60?w+'秒':w/60+'分';
+  const who=(run.label?run.label+'　':'')+(share()?(run.n||1)+'人目　':'');
+  const word=st==='over'?'超過':st==='final'?'最後の'+tt(cfg.w2s):st==='warn'?'まもなく終了':'残り';
+  if(r>0)remEl.textContent=fmt(r+999,showH);else remEl.textContent='+'+fmt(-r,false);
+  $('lbl').textContent=who+word;
+  $('next').hidden=!share();
+  $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
   $('minus').textContent=share()?'−10秒':'−1分';$('plus').textContent=share()?'＋10秒':'＋1分';
   document.body.className=st;
   $('paused').hidden=!run.pauseAt;$('pp').textContent=run.pauseAt?'再開':'一時停止';
@@ -433,11 +454,16 @@ setInterval(tick,250);
 $('go').onclick=start;
 $('back').onclick=()=>show();
 $('again').onclick=()=>{const l=store.get('tt_last',null);if(l){cfg.mode=l.mode||'normal';cfg.sec=Math.round(l.dur/1000);cfg.label=l.label||''}start()};
-$('tap').onclick=togglePause;
 $('pp').onclick=togglePause;
 $('minus').onclick=()=>adjust(share()?-10:-60);
 $('plus').onclick=()=>adjust(share()?10:60);
-$('end').onclick=finish;
+$('next').onclick=nextPerson;
+{let holdT=null;const endB=$('end');
+const cancel=()=>{clearTimeout(holdT);holdT=null;endB.classList.remove('hold')};
+endB.addEventListener('pointerdown',e=>{e.preventDefault();endB.classList.add('hold');holdT=setTimeout(()=>{cancel();finish()},400)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>endB.addEventListener(t,()=>{if(holdT){cancel();endB.firstChild.textContent='長押しで終了';setTimeout(()=>endB.firstChild.textContent='終了',1500)}}));
+endB.addEventListener('contextmenu',e=>e.preventDefault());}
+$('rnext').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.m,+b.dataset.i);start()};
 $('rtx').onclick=async()=>{const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
 $('rcopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.segs)return;
   const head='持ち時間 '+fmt(r.dur,false)+' / 実際 '+fmt(r.el,false)+'\n';
