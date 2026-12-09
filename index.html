@@ -117,6 +117,20 @@ audio{width:100%;margin:4px 0 10px}
 .rbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .rbtn button{min-height:58px;font-size:18px;font-weight:600}
 #again{background:var(--ink);color:var(--bg);border:0}
+/* シェア会のまとめ */
+.cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
+.cmp b{color:var(--ink);font-weight:600}
+.pl{margin-top:18px}
+.pl h3{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.pr{display:grid;grid-template-columns:3.4em 1fr 3.4em 4em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:17px}
+.pr .w{color:var(--mute);font-size:14px}
+.pr .t{text-align:right}.pr .d{text-align:right;font-size:15px;color:#7ee2a8}
+.pr.x .d{color:#ff8a8a;font-weight:600}
+.pb{position:relative;height:10px;border-radius:5px;background:#ffffff14}
+.pb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#7ee2a8}
+.pr.x .pb i{background:#ff6b6b}
+.pb::after{content:"";position:absolute;left:66.6%;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+#scopy{width:100%;margin-top:14px}
 
 @media (orientation:landscape) and (max-height:560px){
  #rem{font-size:min(50vh,30vw)} #rem.h{font-size:min(40vh,22vw)}
@@ -193,7 +207,10 @@ audio{width:100%;margin:4px 0 10px}
   <div class="diff num" id="rd">0:00</div>
   <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
   <div class="rnext" id="rnextw"><p class="sec">次の枠をすぐ始める</p><div class="ms" id="rnext"></div></div>
-  <dl class="kv num">
+  <dl class="kv num" id="skv" hidden></dl>
+  <p class="cmp" id="scmp" hidden></p>
+  <div class="pl" id="spl" hidden><h3>一人ずつ（縦線＝持ち時間）</h3><div id="slist" class="num"></div><button id="scopy">結果をコピー</button></div>
+  <dl class="kv num" id="kv1">
     <dt>持ち時間</dt><dd id="rdu">-</dd>
     <dt>実際にかかった時間</dt><dd id="rel">-</dd>
     <dt>開始 → 終了</dt><dd id="rse">-</dd>
@@ -233,7 +250,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v13';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v14';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -336,11 +353,14 @@ const elapsed=now=>now-run.startAt-run.pausedAcc-(run.pauseAt?now-run.pauseAt:0)
 function save(){store.set('tt_run',run)}
 function start(){
   unlock();
-  run={dur:cfg.sec*1000,base:cfg.sec*1000,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode,n:1};
+  const t0=Date.now();
+  run={dur:cfg.sec*1000,base:cfg.sec*1000,startAt:t0,firstAt:t0,people:[],pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode,n:1};
   save();show();keepAwake();recNote='';startRec();logStart();
 }
 function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function nextPerson(){if(!run)return;unlock();
+  const now=Date.now(),el=elapsed(now);if(el<2000)return; // 押し間違い（連打）は数えない
+  (run.people=run.people||[]).push({el,dur:run.dur,pa:run.pausedAcc+(run.pauseAt?now-run.pauseAt:0)});
   Object.assign(run,{dur:run.base||run.dur,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],n:(run.n||1)+1});
   try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}save();tick()}
 function togglePause(){
@@ -357,7 +377,17 @@ function finish(){
   if(!run)return;const now=Date.now(),el=elapsed(now);
   const pa=run.pausedAcc+(run.pauseAt?now-run.pauseAt:0);
   const hadRec=!!rec;
-  const r={label:run.label,mode:run.mode||'normal',dur:run.dur,el,pa,startAt:run.startAt,endAt:now,recOffset,audio:hadRec,segs:null,note:recNote};
+  const r={label:run.label,mode:run.mode||'normal',dur:run.dur,base:run.base||run.dur,el,pa,startAt:run.startAt,endAt:now,recOffset,audio:hadRec,segs:null,note:recNote};
+  if(r.mode==='share'){
+    const ppl=(run.people||[]).concat([{el,dur:run.dur,pa}]);
+    if(ppl.length>1&&el<3000)ppl.pop(); // 「次の人へ」を押してすぐ終了した分は数えない
+    if(ppl.length>1){
+      r.people=ppl;r.firstAt=run.firstAt||run.startAt;
+      const st=shareStats(r),hist=store.get('tt_share_hist',[]);
+      r.prev=hist.length?hist[hist.length-1]:null;
+      hist.push({t:now,n:st.n,ok:st.ok,total:st.total,plan:st.plan,base:r.base});store.set('tt_share_hist',hist.slice(-30));
+    }
+  }
   run=null;store.set('tt_run',null);store.set('tt_last',r);letSleep();
   document.body.className='';showResult(r);
   if(hadRec){
@@ -430,8 +460,52 @@ function showResult(r){
   $('rel').textContent=fmt(r.el,false);
   $('rse').textContent=clock(new Date(r.startAt))+' → '+clock(new Date(r.endAt));
   $('rpa').textContent=r.pa>=1000?fmt(r.pa,false):'なし';
+  const multi=!!(r.people&&r.people.length>1);
+  $('kv1').hidden=multi;$('skv').hidden=!multi;$('spl').hidden=!multi;$('scmp').hidden=true;
+  $('result').querySelector('h2').textContent=multi?'シェア会の結果':'結果';
+  if(multi)showShare(r);
   setStat('');$('raud').hidden=true;$('rshare').hidden=true;$('rlist').innerHTML='';
   drawRev(r);
+}
+const median=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+function shareStats(r){
+  const P=r.people,els=P.map(p=>p.el);
+  const total=els.reduce((a,b)=>a+b,0),plan=P.reduce((a,p)=>a+p.dur,0);
+  const isOver=p=>p.el-p.dur>=1000;
+  let maxI=0;els.forEach((e,i)=>{if(e>els[maxI])maxI=i});
+  return {n:P.length,ok:P.filter(p=>!isOver(p)).length,total,plan,med:median(els),avg:total/P.length,maxI,
+    overSum:P.reduce((a,p)=>a+(isOver(p)?p.el-p.dur:0),0),isOver};
+}
+const sgn=ms=>(ms>=1000?'+':ms<=-1000?'−':'±')+fmt(Math.abs(ms),false);
+function showShare(r){
+  const s=shareStats(r),d=s.total-s.plan,over=d>=1000;
+  $('result').className='wrap res '+(s.ok===s.n?'ok':over?'over':'');
+  $('rv').textContent=s.ok===s.n?'全員が時間内！':s.n+'人中 '+s.ok+'人が時間内';
+  $('rd').textContent=(over?'+':d<=-1000?'−':'±')+fmt(Math.abs(d),false);
+  $('rdl').textContent='全体の予定（'+fmt(s.plan,false)+'）'+(over?'より超過':d<=-1000?'より早く終了':'どおり');
+  const row=(k,v)=>'<dt>'+k+'</dt><dd>'+v+'</dd>';
+  const span=r.firstAt?clock(new Date(r.firstAt))+' → '+clock(new Date(r.endAt)):'';
+  $('skv').innerHTML=row('人数',s.n+'人')+row('持ち時間（1人）',fmt(r.base,false))+
+    row('話した時間の合計',fmt(s.total,false))+row('1人あたり（中央値）',fmt(s.med,false))+
+    row('1人あたり（平均）',fmt(s.avg,false))+row('いちばん長かった人',(s.maxI+1)+'人目　'+fmt(r.people[s.maxI].el,false))+
+    row('超過した時間の合計',s.overSum>=1000?'+'+fmt(s.overSum,false):'なし')+(span?row('開始 → 終了',span):'');
+  const p=r.prev;
+  if(p){const dd=new Date(p.t),pd=p.total-p.plan;
+    $('scmp').innerHTML='前回（'+(dd.getMonth()+1)+'/'+dd.getDate()+'）：'+p.n+'人中 <b>'+p.ok+'人</b>が時間内・全体 '+esc(sgn(pd))+
+      '<br>今回：'+s.n+'人中 <b>'+s.ok+'人</b>が時間内・全体 '+esc(sgn(d))+
+      (s.ok/s.n>p.ok/p.n?'　時間内の割合が上がりました':'');
+    $('scmp').hidden=false}
+  $('slist').innerHTML=r.people.map((q,i)=>{const x=s.isOver(q),w=Math.min(100,q.el/q.dur*66.6);
+    return '<div class="pr'+(x?' x':'')+'"><span class="w">'+(i+1)+'人目</span><div class="pb"><i style="width:'+w+'%"></i></div><span class="t">'+fmt(q.el,false)+'</span><span class="d">'+(x?'+'+fmt(q.el-q.dur,false):'時間内')+'</span></div>'}).join('');
+}
+function shareText(r){
+  const s=shareStats(r),d=new Date(r.endAt);
+  return ['シェア会の結果（'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'）',
+    s.n+'人・持ち時間 1人'+fmt(r.base,false),
+    '時間内：'+s.ok+'人／'+s.n+'人',
+    '話した時間の合計：'+fmt(s.total,false)+'（予定 '+fmt(s.plan,false)+'、'+sgn(s.total-s.plan)+'）',
+    '1人あたり：中央値 '+fmt(s.med,false)+'・平均 '+fmt(s.avg,false),
+    ...r.people.map((q,i)=>(i+1)+'人目 '+fmt(q.el,false)+(s.isOver(q)?'（+'+fmt(q.el-q.dur,false)+'）':''))].join('\n');
 }
 
 function tick(){
@@ -465,7 +539,7 @@ setInterval(tick,250);
 
 $('go').onclick=start;
 $('back').onclick=()=>show();
-$('again').onclick=()=>{const l=store.get('tt_last',null);if(l){cfg.mode=l.mode||'normal';cfg.sec=Math.round(l.dur/1000);cfg.label=l.label||''}start()};
+$('again').onclick=()=>{const l=store.get('tt_last',null);if(l){cfg.mode=l.mode||'normal';cfg.sec=Math.round((l.mode==='share'&&l.base?l.base:l.dur)/1000);cfg.label=l.label||''}start()};
 $('pp').onclick=togglePause;
 $('minus').onclick=()=>adjust(share()?-10:-60);
 $('plus').onclick=()=>adjust(share()?10:60);
@@ -475,6 +549,9 @@ const cancel=()=>{clearTimeout(holdT);holdT=null;endB.classList.remove('hold')};
 endB.addEventListener('pointerdown',e=>{e.preventDefault();endB.classList.add('hold');holdT=setTimeout(()=>{cancel();finish()},400)});
 ['pointerup','pointerleave','pointercancel'].forEach(t=>endB.addEventListener(t,()=>{if(holdT){cancel();endB.firstChild.textContent='長押しで終了';setTimeout(()=>endB.firstChild.textContent='終了',1500)}}));
 endB.addEventListener('contextmenu',e=>e.preventDefault());}
+$('scopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.people)return;
+  try{await navigator.clipboard.writeText(shareText(r));$('scopy').textContent='コピーしました'}catch(e){$('scopy').textContent='コピーできませんでした'}
+  setTimeout(()=>$('scopy').textContent='結果をコピー',2000)};
 $('rnext').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.m,+b.dataset.i);start()};
 $('rtx').onclick=async()=>{const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
 $('rcopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.segs)return;
