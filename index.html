@@ -250,7 +250,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v14';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v15';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -297,7 +297,7 @@ $('w1').onchange=e=>{cfg.w1s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()
 $('w2').onchange=e=>{cfg.w2s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
 $('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
 $('key').onchange=e=>store.set('tt_key',e.target.value.trim());
-$('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();beep(1)}};
+$('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();cfg.mode==='share'?bell(1):beep(1)}};
 
 /* ---- sound ---- */
 let ac=null;
@@ -310,6 +310,17 @@ function beep(n=1,long=false){
     o.frequency.value=long?660:880;o.connect(g);g.connect(ac.destination);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.linearRampToValueAtTime(0,t+(long?.9:.22));
     o.start(t);o.stop(t+(long?.95:.25))}}catch(e){}
+}
+
+// ベル（卓上ベルの「チーン」）。n回打つ。倍音を重ねて、余韻が自然に消えるようにする
+function bell(n=1){
+  if(!cfg.sound||!ac)return;
+  try{if(ac.state!=='running')ac.resume()}catch(e){}
+  const f=1320,P=[[1,1,2.2],[2.0,.35,1.4],[2.76,.28,1.0],[5.4,.12,.5],[8.9,.05,.25]]; // [倍率,音量,余韻秒]
+  try{for(let i=0;i<n;i++){const t=ac.currentTime+i*.38,out=ac.createGain();out.gain.value=.45;out.connect(ac.destination);
+    P.forEach(([r,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*r;o.connect(g);g.connect(out);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.start(t);o.stop(t+d+.05)})}}catch(e){}
 }
 
 /* ---- recording ---- */
@@ -530,8 +541,8 @@ function tick(){
   if(!run.pauseAt){
     const fire=(k,cond,f)=>{if(cond&&!run.fired.includes(k)){run.fired.push(k);save();f()}};
     fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>beep(1));
-    fire('w2',r<=cfg.w2s*1000&&r>0,()=>beep(2));
-    fire('0',r<=0,()=>beep(1,true));
+    fire('w2',r<=cfg.w2s*1000&&r>0,()=>share()?bell(1):beep(2));
+    fire('0',r<=0,()=>share()?bell(2):beep(1,true));
     if(r<0){const k='o'+Math.floor(-r/60000);fire(k,-r>=60000,()=>beep(3))}
   }
 }
