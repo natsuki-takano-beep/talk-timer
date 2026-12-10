@@ -250,7 +250,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v16';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v17';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -282,7 +282,7 @@ function drawSetup(){
   const t=w=>w<60?w+'秒':w/60+'分';
   $('sigsum').textContent='残り'+t(cfg.w1s)+'でオレンジ・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
   $('snd').setAttribute('aria-pressed',cfg.sound);
-  $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec;
+  $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec||isApp();
   $('key').value=store.get('tt_key','');
 }
 function setSec(v,label='',mode=cfg.mode){cfg.label=label;cfg.mode=mode;cfg.sec=Math.min(18000,Math.max(mode==='share'?10:60,v));store.set('tt_cfg',cfg);drawSetup()}
@@ -360,8 +360,8 @@ function letSleep(){try{wl&&wl.release()}catch(e){}wl=null;const K=plug('KeepAwa
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(run)keepAwake()}});
 
 /* ---- iPhoneアプリ版だけの機能（Web版では何もしない） ---- */
-const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const plug=n=>{if(!NATIVE)return null;try{return (Capacitor.Plugins&&Capacitor.Plugins[n])||Capacitor.registerPlugin(n)}catch(e){return null}};
+function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}} // アプリ版では文字起こし（外部送信）を使わない
+const plug=n=>{if(!isApp())return null;try{return (Capacitor.Plugins&&Capacitor.Plugins[n])||Capacitor.registerPlugin(n)}catch(e){return null}};
 function buzz(k){const H=plug('Haptics');if(!H)return;try{k==='0'?H.notification({type:'ERROR'}):k==='w2'?H.notification({type:'WARNING'}):H.impact({style:'HEAVY'})}catch(e){}}
 let notifAsked=false;
 // 画面を消したり他のアプリに切り替えたりしても、合図の時刻に通知（音と振動）で知らせる。アプリを開いているときは出さない
@@ -377,6 +377,10 @@ async function schedAlerts(){
   if(!run.fired.includes('0'))add(3,r,who+'時間です','予定の時間になりました');
   if(L.length)try{await N.schedule({notifications:L})}catch(e){}
 }
+if(isApp()){try{ // アプリ版の練習用は録音と聞き返しだけ
+  const d=$('adv');d.querySelector('summary').textContent='講話の練習用（録音）';
+  d.querySelector('.note').textContent='ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。録音はこのiPhoneの中にだけ保存します。';
+  $('recl').textContent='録音する'}catch(e){}}
 
 /* ---- run ---- */
 const elapsed=now=>now-run.startAt-run.pausedAcc-(run.pauseAt?now-run.pauseAt:0);
@@ -425,7 +429,7 @@ function finish(){
     stopRec().then(async blob=>{
       if(!blob){r.audio=false;store.set('tt_last',r);drawRev(r);return}
       await idb.put('audio',blob);drawRev(r,blob);
-      if(store.get('tt_key',''))transcribe(r,blob);
+      if(store.get('tt_key','')&&!isApp())transcribe(r,blob);
     });
   }
 }
@@ -434,7 +438,7 @@ let lastBlob=null;
 function drawRev(r,blob){
   const has=r.audio||r.note;$('rev').hidden=!has;if(!has)return;
   if(blob){lastBlob=blob;const a=$('raud');try{a.src=URL.createObjectURL(blob)}catch(e){}a.hidden=false;$('rshare').hidden=false}
-  $('rtx').hidden=!(r.audio&&!r.segs);
+  $('rtx').hidden=!(r.audio&&!r.segs)||isApp();
   $('rcopy').hidden=!r.segs;
   if(r.note&&!r.audio)setStat(r.note,true);
   else if(r.segs)setStat('文字起こし済み。1分ごとにまとめています。');
@@ -583,7 +587,7 @@ $('scopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.people)
   try{await navigator.clipboard.writeText(shareText(r));$('scopy').textContent='コピーしました'}catch(e){$('scopy').textContent='コピーできませんでした'}
   setTimeout(()=>$('scopy').textContent='結果をコピー',2000)};
 $('rnext').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.m,+b.dataset.i);start()};
-$('rtx').onclick=async()=>{const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
+$('rtx').onclick=async()=>{if(isApp())return;const r=store.get('tt_last',null);const b=lastBlob||await idb.get('audio');if(r&&b)transcribe(r,b)};
 $('rcopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.segs)return;
   const head='持ち時間 '+fmt(r.dur,false)+' / 実際 '+fmt(r.el,false)+'\n';
   try{await navigator.clipboard.writeText(head+transcriptText(r));setStat('コピーしました。')}catch(e){setStat('コピーできませんでした',true)}};

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>話した内容をあとで聞き返せるよう、録音をオンにしたときだけマイクを使います。録音は端末の中に保存されます（文字起こしの設定をした場合だけ、その音声を文字起こしサービスに送ります）。</string>
+	<string>話した内容をあとで聞き返せるよう、録音をオンにしたときだけマイクを使います。録音は端末の中にだけ保存され、外部には送りません。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDevelopmentRegion</key>
