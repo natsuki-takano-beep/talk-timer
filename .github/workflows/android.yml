@@ -62,7 +62,7 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/speechtimer-debug.apk || true
           cp android/app/build/outputs/bundle/release/app-release.aab out/speechtimer-release-unsigned.aab || true
-          cp -r check/* out/ 2>/dev/null || true
+          (cd check && zip -qr ../out/check.zip .) || true
           echo "versionCode=${{ github.run_number }}" > out/version.txt
           TAG="android-${GITHUB_SHA::7}"
           gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
