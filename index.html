@@ -250,7 +250,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v18';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v19';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -357,21 +357,26 @@ const idb={
 let wl=null;
 async function keepAwake(){const K=plug('KeepAwake');if(K){try{await K.keepAwake()}catch(e){}return}try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 function letSleep(){try{wl&&wl.release()}catch(e){}wl=null;const K=plug('KeepAwake');if(K)try{K.allowSleep()}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(run)keepAwake()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(run)keepAwake()}if(isAndroid())schedAlerts()});
 
-/* ---- iPhoneアプリ版だけの機能（Web版では何もしない） ---- */
+/* ---- アプリ版（iPhone・Android）だけの機能（Web版では何もしない） ---- */
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}} // アプリ版では文字起こし（外部送信）を使わない
+const isAndroid=()=>{try{return isApp()&&Capacitor.getPlatform()==='android'}catch(e){return false}};
 const plug=n=>{if(!isApp())return null;try{return (Capacitor.Plugins&&Capacitor.Plugins[n])||Capacitor.registerPlugin(n)}catch(e){return null}};
 function buzz(k){const H=plug('Haptics');if(!H)return;try{k==='0'?H.notification({type:'ERROR'}):k==='w2'?H.notification({type:'WARNING'}):H.impact({style:'HEAVY'})}catch(e){}}
-let notifAsked=false;
+let notifAsked=false,exactOK=null;
 // 画面を消したり他のアプリに切り替えたりしても、合図の時刻に通知（音と振動）で知らせる。アプリを開いているときは出さない
 async function schedAlerts(){
   const N=plug('LocalNotifications');if(!N)return;
   try{await N.cancel({notifications:[{id:1},{id:2},{id:3}]})}catch(e){}
   if(!run||run.pauseAt)return;
+  // Androidはアプリを開いている間も通知が出てしまうので、画面を離れたときだけ予約する
+  if(isAndroid()&&document.visibilityState==='visible')return;
   try{if(!notifAsked){notifAsked=true;const p=await N.checkPermissions();if(p.display!=='granted')await N.requestPermissions()}}catch(e){}
   const now=Date.now(),r=run.dur-elapsed(now),t=x=>x<60?x+'秒':x/60+'分',L=[],who=share()?(run.n||1)+'人目：':'';
-  const add=(id,ms,title,body)=>{if(ms>1000)L.push({id,title,body,silent:true,schedule:{at:new Date(now+ms),allowWhileIdle:true}})};
+  // Androidで正確な時刻の許可がないときは、設定画面を開かずにそのまま予約する（本番中に画面がふさがれないように）
+  if(isAndroid()&&exactOK===null)try{exactOK=(await N.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){exactOK=false}
+  const add=(id,ms,title,body)=>{if(ms>1000)L.push(Object.assign({id,title,body,silent:true,schedule:{at:new Date(now+ms),allowWhileIdle:true}},isAndroid()?{channelId:'tt_alerts',isExactNotification:!!exactOK}:{}))};
   if(!run.fired.includes('w1'))add(1,r-cfg.w1s*1000,who+'まもなく終了','残り'+t(cfg.w1s)+'です');
   if(!run.fired.includes('w2'))add(2,r-cfg.w2s*1000,who+'最後の'+t(cfg.w2s),'残り'+t(cfg.w2s)+'です');
   if(!run.fired.includes('0'))add(3,r,who+'時間です','予定の時間になりました');
@@ -379,10 +384,11 @@ async function schedAlerts(){
 }
 // 通知の許可はアプリを開いたときに先に聞く（本番のスタート直後に画面がふさがれないように）
 if(isApp())setTimeout(async()=>{const N=plug('LocalNotifications');if(!N)return;notifAsked=true;
+  if(isAndroid())try{await N.createChannel({id:'tt_alerts',name:'タイマーの合図',description:'残り時間の合図（まもなく終了・最後の数秒・時間です）',importance:5,visibility:1,vibration:true})}catch(e){}
   try{const p=await N.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')await N.requestPermissions()}catch(e){}},600);
 if(isApp()){try{ // アプリ版の練習用は録音と聞き返しだけ
   const d=$('adv');d.querySelector('summary').textContent='講話の練習用（録音）';
-  d.querySelector('.note').textContent='ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。録音はこのiPhoneの中にだけ保存します。';
+  d.querySelector('.note').textContent='ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。録音は'+(isAndroid()?'このスマホ':'このiPhone')+'の中にだけ保存します。';
   $('recl').textContent='録音する'}catch(e){}}
 
 /* ---- run ---- */

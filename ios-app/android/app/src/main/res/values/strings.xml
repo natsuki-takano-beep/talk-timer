@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">残り時間タイマー</string>
+    <string name="title_activity_main">残り時間タイマー</string>
+    <string name="package_name">jp.ibashonokidx.speechtimer</string>
+    <string name="custom_url_scheme">jp.ibashonokidx.speechtimer</string>
+</resources>
