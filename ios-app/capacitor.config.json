@@ -2,7 +2,21 @@
   "appId": "jp.ibashonokidx.speechtimer",
   "appName": "残り時間タイマー",
   "webDir": "www",
-  "ios": { "contentInset": "never", "backgroundColor": "#121417" },
-  "android": { "backgroundColor": "#121417" },
-  "plugins": { "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" } }
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#121417"
+  },
+  "android": {
+    "backgroundColor": "#121417"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_timer",
+      "iconColor": "#D9480F"
+    }
+  }
 }
