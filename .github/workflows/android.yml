@@ -66,4 +66,13 @@ jobs:
           echo "versionCode=${{ github.run_number }}" > out/version.txt
           TAG="android-${GITHUB_SHA::7}"
           gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Android build $TAG" --notes "branch ${GITHUB_REF_NAME}" out/*
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Android build $TAG" --notes "branch ${GITHUB_REF_NAME}" out/* 2>&1 | tee release_log.txt; exit ${PIPESTATUS[0]}
+      - name: 失敗したときはログの最後を注記に出す
+        if: failure()
+        working-directory: ios-app
+        run: |
+          for f in check/log_sync.txt check/log_gradle.txt release_log.txt; do
+            [ -f "$f" ] || { echo "::notice title=$f::(no file)"; continue; }
+            msg=$(grep -vE '^\s*$' "$f" | tail -n 60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::notice title=$f::$msg"
+          done
