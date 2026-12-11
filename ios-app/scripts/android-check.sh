@@ -11,7 +11,6 @@ sleep 8
 adb exec-out screencap -p > $OUT/01_home.png
 PID=$(adb shell pidof $PKG | tr -d '\r')
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
-npm i --no-save --no-audit --no-fund playwright-core@1 >/dev/null 2>&1
 node scripts/android-cdp.mjs "pick('share',0);start();" > $OUT/02_eval.txt 2>&1
 sleep 2
 adb exec-out screencap -p > $OUT/02_running.png
@@ -24,7 +23,7 @@ node scripts/android-cdp.mjs "run=null;store.set('tt_run',null);pick('share',0);
 sleep 1
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-adb shell dumpsys alarm | grep -B2 -A6 $PKG > $OUT/04_alarms_after_home.txt
+adb shell dumpsys alarm | grep -i -B3 -A8 speechtimer > $OUT/04_alarms_after_home.txt
 sleep 30
 adb shell dumpsys notification --noredact | grep -E "pkg=$PKG|android.title|android.text" > $OUT/05_background_notifications.txt
 adb shell cmd statusbar expand-notifications
@@ -36,7 +35,7 @@ adb shell cmd notification cancel_all 2>/dev/null; adb shell am start -n $PKG/.M
 node scripts/android-cdp.mjs "run=null;store.set('tt_run',null);pick('share',0);start();" >> $OUT/02_eval.txt 2>&1
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell am start -n $PKG/.MainActivity; sleep 3
-adb shell dumpsys alarm | grep -B2 -A6 $PKG > $OUT/06_alarms_after_return.txt
+adb shell dumpsys alarm | grep -i -B3 -A8 speechtimer > $OUT/06_alarms_after_return.txt
 adb exec-out screencap -p > $OUT/06_returned.png
 adb logcat -d | grep -iE "Capacitor|chromium|LocalNotif" | tail -200 > $OUT/logcat.txt
 exit 0
