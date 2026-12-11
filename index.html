@@ -250,7 +250,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v17';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v18';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -377,6 +377,9 @@ async function schedAlerts(){
   if(!run.fired.includes('0'))add(3,r,who+'時間です','予定の時間になりました');
   if(L.length)try{await N.schedule({notifications:L})}catch(e){}
 }
+// 通知の許可はアプリを開いたときに先に聞く（本番のスタート直後に画面がふさがれないように）
+if(isApp())setTimeout(async()=>{const N=plug('LocalNotifications');if(!N)return;notifAsked=true;
+  try{const p=await N.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')await N.requestPermissions()}catch(e){}},600);
 if(isApp()){try{ // アプリ版の練習用は録音と聞き返しだけ
   const d=$('adv');d.querySelector('summary').textContent='講話の練習用（録音）';
   d.querySelector('.note').textContent='ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。録音はこのiPhoneの中にだけ保存します。';
