@@ -117,6 +117,24 @@ audio{width:100%;margin:4px 0 10px}
 .rbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .rbtn button{min-height:58px;font-size:18px;font-weight:600}
 #again{background:var(--ink);color:var(--bg);border:0}
+/* 横向き（高さが低い画面）：大きな数字を高さに合わせて縮め、ボタンが画面に収まるようにする */
+#result>*,#setup>*{flex-shrink:0}
+#result,#setup{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:520px){
+  .wrap{padding-top:max(env(safe-area-inset-top),8px);padding-bottom:max(env(safe-area-inset-bottom),8px)}
+  #run{gap:2px}
+  .top{font-size:18px}.top span,.sub span{font-size:13px}
+  .lbl{font-size:18px}
+  #rem{font-size:min(33vw,33vh)}#rem.h{font-size:min(23vw,26vh)}
+  #run:has(#next[hidden]) #rem{font-size:min(33vw,42vh)}#run:has(#next[hidden]) #rem.h{font-size:min(23vw,32vh)}
+  #paused{margin-top:4px;font-size:15px}
+  .sub{font-size:18px;margin:4px 0 6px}
+  .ctl button,#next{min-height:42px}
+  #next{margin-bottom:6px}
+  #result{padding-top:max(env(safe-area-inset-top),12px)}
+  .verdict{font-size:min(9vw,9vh)}
+  .diff{font-size:min(20vw,24vh);margin:2px 0 10px}
+}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -133,7 +151,6 @@ audio{width:100%;margin:4px 0 10px}
 #scopy{width:100%;margin-top:14px}
 
 @media (orientation:landscape) and (max-height:560px){
- #rem{font-size:min(50vh,30vw)} #rem.h{font-size:min(40vh,22vw)}
  .top{font-size:20px}.sub{margin:4px 0 6px;font-size:20px}
  .ctl button{min-height:42px}
  #setup .big{font-size:80px;margin:6px 0}
@@ -250,7 +267,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v19';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v20';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
