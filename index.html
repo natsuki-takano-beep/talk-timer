@@ -193,6 +193,26 @@ dialog dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 6
 dialog dt{color:var(--mute)}dialog dd{margin:0;text-align:right}
 dialog a{color:var(--ink)}
 
+/* A 集中モード */
+.ctl,#next,.sub{transition:opacity .5s,transform .5s}
+html.calm .ctl,html.calm .sub{opacity:0;transform:translateY(16px);pointer-events:none}
+html.calm #run .main{flex:1}
+html.calm #rem{transform:scale(1.12);transition:transform .5s}
+#rem{transition:transform .5s}
+html.calm #run::after{content:"画面に触れると操作ボタンが出ます";position:fixed;left:0;right:0;bottom:max(env(safe-area-inset-bottom),14px);text-align:center;font-size:14px;color:#ffffff80;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){html.calm #rem{font-size:min(36vw,60vh);transform:none}}
+/* B 設定の引き算 */
+.dial{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px}
+.dial .big{margin:0}
+.pm{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:34px;line-height:1;background:#ffffff14;border:0;touch-action:none}
+.hold{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
+.ms button{border-color:transparent;background:#ffffff0f}
+.tabs{border-color:transparent}
+/* C 文字と色 */
+#setup .big{font-weight:500}
+:root{--warn:#C27C0E}
+.res.ok .diff,.res.ok .verdict{color:#8FE0C0}
+.res.over .diff,.res.over .verdict{color:#FF8A80}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -229,17 +249,12 @@ dialog a{color:var(--ink)}
   <p class="sec" id="tabnote"></p>
   </div>
   <div class="center">
-  <div class="big num" id="sbig"></div>
-  <div class="step" id="stepL">
-    <button id="m5" aria-label="5分減らす">−5分</button>
-    <button id="m1" aria-label="1分減らす">−1分</button>
-    <button id="p1" aria-label="1分増やす">＋1分</button>
-    <button id="p5" aria-label="5分増やす">＋5分</button>
+  <div class="dial">
+    <button class="pm" id="dm" aria-label="減らす">−</button>
+    <div class="big num" id="sbig" aria-live="polite"></div>
+    <button class="pm" id="dp" aria-label="増やす">＋</button>
   </div>
-  <div class="step" id="stepS" hidden>
-    <button class="w" id="m10" aria-label="10秒減らす">−10秒</button>
-    <button class="w" id="p10" aria-label="10秒増やす">＋10秒</button>
-  </div>
+  <p class="hold" id="holdh"></p>
   </div>
   <button class="sigline" id="sigline" aria-label="合図と録音の設定を開く"><span id="sigsum"></span><b id="recon" hidden>● 録音オン</b></button>
   <div class="gobar"><button id="go">スタート</button></div>
@@ -345,7 +360,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v26';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v27';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -370,7 +385,7 @@ function drawSetup(){
   $('sbig').innerHTML=durHTML(cfg.sec);
   const pb=(list,mode)=>list.map((p,i)=>`<button data-i="${i}" class="${cfg.mode===mode&&p.n===cfg.label&&p.s===cfg.sec?'on':''}">${mode==='share'?'<b class="d1">'+durText(p.s)+'</b>':p.n+'<small>'+durText(p.s)+'</small>'}</button>`).join('');
   $('ms').innerHTML=pb(MS,'normal');$('sh').innerHTML=pb(SH,'share');
-  const sh=cfg.mode==='share';$('stepL').hidden=sh;$('stepS').hidden=!sh;
+  const sh=cfg.mode==='share';$('holdh').textContent=sh?'1回で10秒・長押しで速く':'1回で1分・長押しで速く';
   $('ms').hidden=sh;$('sh').hidden=!sh;$('tabN').setAttribute('aria-selected',!sh);$('tabS').setAttribute('aria-selected',sh);
   $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'';
   $('recon').hidden=!cfg.rec;
@@ -384,9 +399,14 @@ function drawSetup(){
   $('key').value=store.get('tt_key','');
 }
 function setSec(v,label='',mode=cfg.mode){cfg.label=label;cfg.mode=mode;cfg.sec=Math.min(18000,Math.max(mode==='share'?10:60,v));store.set('tt_cfg',cfg);drawSetup()}
-$('m5').onclick=()=>setSec(cfg.sec-300);$('m1').onclick=()=>setSec(cfg.sec-60);
-$('p1').onclick=()=>setSec(cfg.sec+60);$('p5').onclick=()=>setSec(cfg.sec+300);
-$('m10').onclick=()=>setSec(cfg.sec-10);$('p10').onclick=()=>setSec(cfg.sec+10);
+/* −／＋：1回で1分（シェア会は10秒）、押し続けると連続し、しばらくすると5分（30秒）ずつ */
+[['dm',-1],['dp',1]].forEach(([id,sg])=>{const b=$(id);let t=null,n=0;
+  const one=()=>{const sh=cfg.mode==='share',big=n>=8;setSec(cfg.sec+sg*(sh?(big?30:10):(big?300:60)));n++};
+  const stop=()=>{clearTimeout(t);t=null};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();n=0;one();t=setTimeout(function r(){one();t=setTimeout(r,n>=8?260:140)},450)});
+  ['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,stop));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n=0;one()}});});
 function pick(mode,i){if(mode==='share'){const p=SH[i];cfg.w1s=p.s<=30?10:30;cfg.w2s=p.s<=30?5:10;setSec(p.s,p.n,'share')}
   else{const p=MS[i];cfg.w1s=p.s<=300?120:300;cfg.w2s=60;setSec(p.s,p.n,'normal')}}
 function setTab(mode){if(cfg.mode===mode)return;
@@ -503,13 +523,13 @@ function start(){
   run={dur:cfg.sec*1000,base:cfg.sec*1000,startAt:t0,firstAt:t0,people:[],pausedAcc:0,pauseAt:0,fired:[],label:cfg.label||'',mode:cfg.mode,n:1};
   save();show();keepAwake();recNote='';startRec();logStart();schedAlerts();
 }
-function show(){$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
+function show(){window.calmWake&&calmWake();$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function nextPerson(){if(!run)return;unlock();
   const now=Date.now(),el=elapsed(now);if(el<2000)return; // 押し間違い（連打）は数えない
   (run.people=run.people||[]).push({el,dur:run.dur,pa:run.pausedAcc+(run.pauseAt?now-run.pauseAt:0)});
   Object.assign(run,{dur:run.base||run.dur,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],n:(run.n||1)+1});
   try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}save();tick();schedAlerts()}
-function togglePause(){
+function togglePause(){window.calmWake&&calmWake();
   if(!run)return;unlock();const now=Date.now();
   if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0;try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}}
   else{run.pauseAt=now;try{rec&&rec.state==='recording'&&rec.pause()}catch(e){}}
@@ -684,6 +704,11 @@ function tick(){
   }
 }
 setInterval(tick,250);
+/* 集中モード：計測中は操作がないと3秒で操作ボタンを隠し、数字だけにする。画面に触れると戻る */
+{let calmT=null;const wake=()=>{document.documentElement.classList.remove('calm');clearTimeout(calmT);
+  calmT=setTimeout(()=>{if(run&&!run.pauseAt&&!$('run').hidden)document.documentElement.classList.add('calm')},3000)};
+ $('run').addEventListener('pointerdown',e=>{const was=document.documentElement.classList.contains('calm');wake();if(was){e.preventDefault();e.stopPropagation()}},true);
+ window.calmWake=wake;}
 
 $('go').onclick=start;
 $('back').onclick=()=>show();
