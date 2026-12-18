@@ -223,7 +223,7 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
 #end small{font-size:15px;opacity:.85}
 @media (orientation:landscape) and (max-height:520px){#pp .ic{width:22px;height:22px}#pp small{display:none}}
 /* 記号を大きく、文字は小さく下に（tt-v29） */
-#go,#next,#again,#back,#end,#pp,#minus,#plus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+#go,#next,#again,#back,#end,#pp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
 #go .ic,#next .ic,#again .ic,#back .ic,#end .ic,#pp .ic{width:30px;height:30px}
 #go .ic{width:34px;height:34px}
 #go small,#next small,#again small,#back small,#end small,#pp small,#minus small,#plus small{font-size:13px;font-weight:600;opacity:.85}
@@ -236,7 +236,7 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
  #go small,#next small,#again small,#back small,#end small,#pp small,#minus small,#plus small{display:none}
  #go .ic,#next .ic,#again .ic,#back .ic,#pp .ic{width:22px;height:22px}#end .ic{width:18px;height:18px}#minus b,#plus b{font-size:20px}
  #end{min-height:44px}.gobar #go{min-height:52px}
- #minus,#plus,#end{flex-direction:row;gap:4px}#minus small,#plus small,#end small{display:inline}
+ #end{flex-direction:row;gap:4px}#end small{display:inline}
 }
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
@@ -715,7 +715,7 @@ function tick(){
   $('lbl').textContent=who+word;
   $('next').hidden=!share();
   $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
-  if($('minus').dataset.m!==String(share())){$('minus').dataset.m=share();$('minus').innerHTML=share()?'<b>−10</b><small>秒</small>':'<b>−1</b><small>分</small>';$('plus').innerHTML=share()?'<b>＋10</b><small>秒</small>':'<b>＋1</b><small>分</small>';$('minus').setAttribute('aria-label',share()?'10秒減らす':'1分減らす');$('plus').setAttribute('aria-label',share()?'10秒増やす':'1分増やす')}
+  if($('minus').dataset.m!==String(share())){$('minus').dataset.m=share();$('minus').textContent=share()?'−10秒':'−1分';$('plus').textContent=share()?'＋10秒':'＋1分';$('minus').setAttribute('aria-label',share()?'10秒減らす':'1分減らす');$('plus').setAttribute('aria-label',share()?'10秒増やす':'1分増やす')}
   document.body.className=st+(run.pauseAt?' paused':'');
   const z=v=>Math.max(0,Math.min(100,100-v*1000/run.dur*100))+'%';$('bar').parentNode.style.setProperty('--z1',z(cfg.w1s));$('bar').parentNode.style.setProperty('--z2',z(cfg.w2s));
   $('paused').hidden=!run.pauseAt;const ps=run.pauseAt?'p':'r';if($('pp').dataset.s!==ps){$('pp').dataset.s=ps;$('ppi').innerHTML=ps==='p'?PLAY_I:PAUSE_I;$('ppl').textContent=ps==='p'?'再開':'一時停止';$('pp').setAttribute('aria-label',ps==='p'?'再開':'一時停止')}
