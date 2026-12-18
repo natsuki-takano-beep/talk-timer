@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="残り時間">
-<meta name="theme-color" content="#121417">
+<meta name="theme-color" content="#14213D">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -17,8 +17,8 @@
    PICTURE: 画面を占める残り時間の数字そのもの。背景の色面が状態を告げる。
    COLOUR and TYPE: 墨色の地に白い数字。注意=琥珀の色面、最後=赤、超過=赤の点滅。システム書体の等幅数字。
    LAYOUT: 上に現在時刻と終了予定、中央に残り時間、下に経過と操作。横向きは数字を最大に。 */
-:root{--bg:#121417;--ink:#f4f5f2;--mute:#9aa0a6;--line:#2a2e33;--chip:#1d2024;--acc:#f4f5f2;
---warn:#8a4b00;--final:#a3171b;--over:#c4161c}
+:root{--bg:#14213D;--ink:#F4F5F2;--mute:#A9B3C9;--line:#2B3A5E;--chip:#1C2C50;--blue:#2C52B0;--acc:#f4f5f2;
+--warn:#B86E00;--final:#B3261E;--over:#D7261E}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;
@@ -43,14 +43,14 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);borde
 .sw{width:60px;height:34px;border-radius:20px;padding:0;position:relative;min-height:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--mute);transition:left .2s,background .2s}
 .sw[aria-pressed=true]{background:#2f6f4f}.sw[aria-pressed=true]::after{left:29px;background:#fff}
-#go{margin:4px 0 14px;flex:none;min-height:64px;font-size:22px;font-weight:700;background:var(--ink);color:var(--bg);border:0;width:100%}
+#go{margin:4px 0 14px;flex:none;min-height:64px;font-size:22px;font-weight:700;background:var(--blue);color:#fff;border:0;width:100%}
 .note{color:var(--mute);font-size:13px;margin:12px 0 4px;text-align:center}
 .ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
 .ms button{font-size:15px;padding:5px 4px;line-height:1.3;min-height:46px}
 .ms4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ms4 button{font-size:15px;padding:6px 4px}
 .step button.w{width:auto;min-width:104px}
-.ms button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ms button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .ms button small{display:block;font-size:13px;opacity:.75}
 .sec{font-size:13px;color:var(--mute);margin:4px 0 0}
 details.adv summary b{color:var(--ink);font-weight:500}
@@ -116,7 +116,7 @@ audio{width:100%;margin:4px 0 10px}
 .rnext{margin:0 0 16px}
 .rbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .rbtn button{min-height:58px;font-size:18px;font-weight:600}
-#again{background:var(--ink);color:var(--bg);border:0}
+#again{background:var(--blue);color:#fff;border:0}
 /* 横向き（高さが低い画面）：大きな数字を高さに合わせて縮め、ボタンが画面に収まるようにする */
 #result>*,#setup>*{flex-shrink:0}
 #result,#setup{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -159,7 +159,7 @@ body.paused #rem{opacity:.45}
 #end{min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border-color:#ff8a8a66}
 #end small{font-size:14px;opacity:.75}
 #end.hint small{font-size:0;opacity:1}#end.hint small::after{content:"押し続けてください";font-size:15px;font-weight:700}
-#next{min-height:64px;font-size:22px;background:#2C52B0;border-color:#2C52B0;color:#fff}
+#next{min-height:64px;font-size:22px;background:var(--blue);border-color:var(--blue);color:#fff}
 .rbtn{grid-template-columns:1.4fr 1fr;margin:0 0 22px}
 .rbtn button{min-height:62px}
 @media (orientation:landscape) and (max-height:520px){
@@ -173,7 +173,7 @@ body.paused #rem{opacity:.45}
 .top{font-size:clamp(24px,7vw,36px)}.top b{font-weight:700}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 10px;background:var(--chip);border:1px solid var(--line);border-radius:14px}
 .tabs button{min-height:46px;border:0;background:transparent;font-size:16px;white-space:nowrap;padding:0 4px;font-weight:600;color:var(--mute);border-radius:10px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
 #presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
 .info{min-height:40px;padding:0 12px 0 8px;margin-left:10px;border-radius:20px;font-size:15px;font-weight:600;color:var(--ink);vertical-align:2px}.info span{font-size:18px;margin-right:3px}
 .sigline{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--mute);font-size:15px;padding:4px 0;margin-bottom:6px}
@@ -345,7 +345,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v25';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v26';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -607,6 +607,7 @@ function showResult(r){
   $('rse').textContent=clock(new Date(r.startAt))+' → '+clock(new Date(r.endAt));
   $('rpa').textContent=r.pa>=1000?fmt(r.pa,false):'なし';
   const multi=!!(r.people&&r.people.length>1);
+  $('rnextw').hidden=r.mode==='share';
   $('kv1').hidden=multi;$('skv').hidden=!multi;$('spl').hidden=!multi;$('scmp').hidden=true;
   $('result').querySelector('h2').textContent=multi?'シェア会の結果':'結果';
   if(multi)showShare(r);
