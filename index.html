@@ -147,7 +147,7 @@ audio{width:100%;margin:4px 0 10px}
 #setup .credit{margin-bottom:12px}
 .gobar{position:sticky;bottom:0;margin-top:auto;padding:10px 0 2px;background:var(--bg);box-shadow:0 -12px 12px -4px var(--bg)}
 .gobar #go{margin:0;min-height:68px;font-size:24px}
-.lbl{font-size:clamp(22px,7vw,40px)}
+.lbl{font-size:clamp(22px,7vw,40px)}#run .lbl{color:#ffffffd0}.sigline{font-size:16px!important}
 body.paused #rem{opacity:.45}
 .bar{height:16px;border-radius:8px;position:relative;
  background:linear-gradient(90deg,#ffffff1f 0 var(--z1,80%),#ffb02e66 var(--z1,80%) var(--z2,95%),#ff4b4b80 var(--z2,95%) 100%)}
@@ -159,7 +159,7 @@ body.paused #rem{opacity:.45}
 #end{min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border-color:#ff8a8a66}
 #end small{font-size:14px;opacity:.75}
 #end.hint small{font-size:0;opacity:1}#end.hint small::after{content:"押し続けてください";font-size:15px;font-weight:700}
-#next{min-height:60px;font-size:20px}
+#next{min-height:64px;font-size:22px;background:#2C52B0;border-color:#2C52B0;color:#fff}
 .rbtn{grid-template-columns:1.4fr 1fr;margin:0 0 22px}
 .rbtn button{min-height:62px}
 @media (orientation:landscape) and (max-height:520px){
@@ -175,7 +175,7 @@ body.paused #rem{opacity:.45}
 .tabs button{min-height:46px;border:0;background:transparent;font-size:16px;white-space:nowrap;padding:0 4px;font-weight:600;color:var(--mute);border-radius:10px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 #presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
-.info{min-height:0;width:40px;height:40px;padding:0;margin-left:10px;border-radius:50%;font-size:22px;line-height:1;color:var(--mute);vertical-align:2px}
+.info{min-height:40px;padding:0 12px 0 8px;margin-left:10px;border-radius:20px;font-size:15px;font-weight:600;color:var(--ink);vertical-align:2px}.info span{font-size:18px;margin-right:3px}
 .sigline{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--mute);font-size:15px;padding:4px 0;margin-bottom:6px}
 .sigline b{display:inline-block;margin-left:8px;color:#ff8a8a;font-weight:700}
 .pset{border-top:1px solid var(--line);padding:12px 0}.pset h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 4px}.pset .row:first-of-type{border-top:0}
@@ -218,7 +218,7 @@ dialog a{color:var(--ink)}
 <body>
 
 <section id="setup" class="wrap">
-  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b><button class="info" id="info" aria-label="設定">⚙︎</button></div></div>
+  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b><button class="info" id="info"><span aria-hidden="true">⚙︎</span>設定</button></div></div>
   <div class="tabs" role="tablist" aria-label="使う場面">
     <button role="tab" id="tabN" aria-controls="ms">モーニングセミナー</button>
     <button role="tab" id="tabS" aria-controls="sh">シェア会</button>
@@ -303,7 +303,7 @@ dialog a{color:var(--ink)}
   <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
   <div class="rbtn">
     <button id="again">もう一度</button>
-    <button id="back">設定に戻る</button>
+    <button id="back">選び直す</button>
   </div>
   <div class="rnext" id="rnextw"><p class="sec">次の枠をすぐ始める</p><div class="ms" id="rnext"></div></div>
   <dl class="kv num" id="skv" hidden></dl>
@@ -345,7 +345,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v24';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v25';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
