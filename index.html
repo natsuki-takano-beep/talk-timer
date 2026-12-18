@@ -222,6 +222,22 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
 #end .ic{width:20px;height:20px;color:#ff9b93}
 #end small{font-size:15px;opacity:.85}
 @media (orientation:landscape) and (max-height:520px){#pp .ic{width:22px;height:22px}#pp small{display:none}}
+/* 記号を大きく、文字は小さく下に（tt-v29） */
+#go,#next,#again,#back,#end,#pp,#minus,#plus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+#go .ic,#next .ic,#again .ic,#back .ic,#end .ic,#pp .ic{width:30px;height:30px}
+#go .ic{width:34px;height:34px}
+#go small,#next small,#again small,#back small,#end small,#pp small,#minus small,#plus small{font-size:13px;font-weight:600;opacity:.85}
+#minus b,#plus b{font-size:28px;font-weight:600;line-height:1}
+#end .ic{width:24px;height:24px}
+#end{min-height:64px}
+.gobar #go{min-height:76px}
+.rbtn button{min-height:70px}
+@media (orientation:landscape) and (max-height:520px){
+ #go small,#next small,#again small,#back small,#end small,#pp small,#minus small,#plus small{display:none}
+ #go .ic,#next .ic,#again .ic,#back .ic,#pp .ic{width:22px;height:22px}#end .ic{width:18px;height:18px}#minus b,#plus b{font-size:20px}
+ #end{min-height:44px}.gobar #go{min-height:52px}
+ #minus,#plus,#end{flex-direction:row;gap:4px}#minus small,#plus small,#end small{display:inline}
+}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -266,7 +282,7 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
   <p class="hold" id="holdh"></p>
   </div>
   <button class="sigline" id="sigline" aria-label="合図と録音の設定を開く"><span id="sigsum"></span><b id="recon" hidden>● 録音オン</b></button>
-  <div class="gobar"><button id="go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>スタート</button></div>
+  <div class="gobar"><button id="go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><small>スタート</small></button></div>
 </section>
 
 <dialog id="prefs" aria-labelledby="pft">
@@ -311,7 +327,7 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
     <div><span>経過</span><b id="el">0:00</b></div>
     <div><span>持ち時間</span><b id="du">15:00</b></div>
   </div>
-  <button id="next" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.2v13.6a1 1 0 0 0 1.55.83L15 13.3V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.7L5.55 4.37A1 1 0 0 0 4 5.2z"/></svg>次の人へ</button>
+  <button id="next" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.2v13.6a1 1 0 0 0 1.55.83L15 13.3V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.7L5.55 4.37A1 1 0 0 0 4 5.2z"/></svg><small>次の人へ</small></button>
   <div class="ctl">
     <button id="minus">−1分</button>
     <button id="pp"><span id="ppi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg></span><small id="ppl">一時停止</small></button>
@@ -326,8 +342,8 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
   <div class="diff num" id="rd">0:00</div>
   <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
   <div class="rbtn">
-    <button id="again"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 3.5v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>もう一度</button>
-    <button id="back">選び直す</button>
+    <button id="again"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 3.5v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>もう一度</small></button>
+    <button id="back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><small>選び直す</small></button>
   </div>
   <div class="rnext" id="rnextw"><p class="sec">次の枠をすぐ始める</p><div class="ms" id="rnext"></div></div>
   <dl class="kv num" id="skv" hidden></dl>
@@ -369,7 +385,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v28';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v29';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -699,7 +715,7 @@ function tick(){
   $('lbl').textContent=who+word;
   $('next').hidden=!share();
   $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
-  $('minus').textContent=share()?'−10秒':'−1分';$('plus').textContent=share()?'＋10秒':'＋1分';
+  if($('minus').dataset.m!==String(share())){$('minus').dataset.m=share();$('minus').innerHTML=share()?'<b>−10</b><small>秒</small>':'<b>−1</b><small>分</small>';$('plus').innerHTML=share()?'<b>＋10</b><small>秒</small>':'<b>＋1</b><small>分</small>';$('minus').setAttribute('aria-label',share()?'10秒減らす':'1分減らす');$('plus').setAttribute('aria-label',share()?'10秒増やす':'1分増やす')}
   document.body.className=st+(run.pauseAt?' paused':'');
   const z=v=>Math.max(0,Math.min(100,100-v*1000/run.dur*100))+'%';$('bar').parentNode.style.setProperty('--z1',z(cfg.w1s));$('bar').parentNode.style.setProperty('--z2',z(cfg.w2s));
   $('paused').hidden=!run.pauseAt;const ps=run.pauseAt?'p':'r';if($('pp').dataset.s!==ps){$('pp').dataset.s=ps;$('ppi').innerHTML=ps==='p'?PLAY_I:PAUSE_I;$('ppl').textContent=ps==='p'?'再開':'一時停止';$('pp').setAttribute('aria-label',ps==='p'?'再開':'一時停止')}
