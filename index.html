@@ -175,6 +175,19 @@ body.paused #rem{opacity:.45}
 .tabs button{min-height:46px;border:0;background:transparent;font-size:16px;white-space:nowrap;padding:0 4px;font-weight:600;color:var(--mute);border-radius:10px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 #presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
+.info{min-height:0;width:30px;height:30px;padding:0;margin-left:10px;border-radius:50%;font:italic 700 16px/1 Georgia,serif;color:var(--mute);vertical-align:3px}
+#setup .center{margin:auto 0;padding:8px 0}
+#setup .big{font-size:clamp(64px,min(26vw,13vh),150px);margin:0 0 14px}
+#setup .gobar{margin-top:0}
+#tabnote:empty{display:none}
+#setup details.adv{padding:6px 0}
+dialog{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px 22px;width:min(92vw,420px)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:19px;margin:0 0 10px}
+dialog dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 6px;font-size:16px}
+dialog dt{color:var(--mute)}dialog dd{margin:0;text-align:right}
+dialog a{color:var(--ink)}
+dialog form button{width:100%;margin-top:12px}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -200,7 +213,7 @@ body.paused #rem{opacity:.45}
 <body>
 
 <section id="setup" class="wrap">
-  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b></div></div>
+  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b><button class="info" id="info" aria-label="このアプリについて">i</button></div></div>
   <div class="tabs" role="tablist" aria-label="使う場面">
     <button role="tab" id="tabN" aria-controls="ms">モーニングセミナー</button>
     <button role="tab" id="tabS" aria-controls="sh">シェア会</button>
@@ -210,6 +223,7 @@ body.paused #rem{opacity:.45}
   <div class="ms ms4" id="sh" role="tabpanel" aria-labelledby="tabS"></div>
   <p class="sec" id="tabnote"></p>
   </div>
+  <div class="center">
   <div class="big num" id="sbig"></div>
   <div class="step" id="stepL">
     <button id="m5" aria-label="5分減らす">−5分</button>
@@ -220,6 +234,7 @@ body.paused #rem{opacity:.45}
   <div class="step" id="stepS" hidden>
     <button class="w" id="m10" aria-label="10秒減らす">−10秒</button>
     <button class="w" id="p10" aria-label="10秒増やす">＋10秒</button>
+  </div>
   </div>
   <details class="adv" id="sig"><summary>合図：<b id="sigsum"></b></summary>
   <div class="row"><label for="w1">注意（オレンジ）</label><select id="w1"></select></div>
@@ -235,9 +250,20 @@ body.paused #rem{opacity:.45}
     <p class="note" style="text-align:left">キーはこのiPhoneの中だけに保存します。録音は終了後にOpenAIへ送って文字起こしします（約90分まで）。</p>
   </div>
   </details>
-  <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a><br><span id="logNote">使われ方を知るため、匿名で利用回数を数えています（名前や話の中身は送りません）<br></span>お問い合わせ：<a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></p>
   <div class="gobar"><button id="go">スタート</button></div>
 </section>
+
+<dialog id="about" aria-labelledby="abt">
+  <h2 id="abt">このアプリについて</h2>
+  <dl>
+    <dt>作成</dt><dd><a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a></dd>
+    <dt>お問い合わせ</dt><dd><a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></dd>
+    <dt>プライバシー</dt><dd><a href="https://speechtimer.ibashonoki-dx.jp/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></dd>
+    <dt>版</dt><dd id="aver"></dd>
+  </dl>
+  <p class="note" id="logNote">Web版は、使われ方を知るため匿名で利用回数を数えています（名前や話の中身は送りません）。</p>
+  <form method="dialog"><button>閉じる</button></form>
+</dialog>
 
 <section id="run" class="wrap" hidden>
   <div class="top num">
@@ -312,7 +338,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v22';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v23';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -339,7 +365,7 @@ function drawSetup(){
   $('ms').innerHTML=pb(MS,'normal');$('sh').innerHTML=pb(SH,'share');
   const sh=cfg.mode==='share';$('stepL').hidden=sh;$('stepS').hidden=!sh;
   $('ms').hidden=sh;$('sh').hidden=!sh;$('tabN').setAttribute('aria-selected',!sh);$('tabS').setAttribute('aria-selected',sh);
-  $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'枠を選ぶか、下の数字を増やし減らしして決めます';
+  $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'';
   if(cfg.rec)$('adv').open=true;
   const opt=v=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
     return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
@@ -360,6 +386,8 @@ function setTab(mode){if(cfg.mode===mode)return;
   const sv=cfg.saved||(cfg.saved={});sv[cfg.mode]={sec:cfg.sec,label:cfg.label,w1s:cfg.w1s,w2s:cfg.w2s};
   const o=sv[mode];if(o){Object.assign(cfg,{w1s:o.w1s,w2s:o.w2s});setSec(o.sec,o.label,mode)}
   else if(mode==='share')pick('share',1);else{cfg.w1s=300;cfg.w2s=60;setSec(900,'','normal')}}
+$('info').onclick=()=>{$('aver').textContent=VER;$('about').showModal()};
+$('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
 $('tabN').onclick=()=>setTab('normal');$('tabS').onclick=()=>setTab('share');
 {let x0=null,y0=0;const pr=$('presets');
  pr.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
