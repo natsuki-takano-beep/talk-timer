@@ -175,7 +175,12 @@ body.paused #rem{opacity:.45}
 .tabs button{min-height:46px;border:0;background:transparent;font-size:16px;white-space:nowrap;padding:0 4px;font-weight:600;color:var(--mute);border-radius:10px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 #presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
-.info{min-height:0;width:30px;height:30px;padding:0;margin-left:10px;border-radius:50%;font:italic 700 16px/1 Georgia,serif;color:var(--mute);vertical-align:3px}
+.info{min-height:0;width:40px;height:40px;padding:0;margin-left:10px;border-radius:50%;font-size:22px;line-height:1;color:var(--mute);vertical-align:2px}
+.sigline{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--mute);font-size:15px;padding:4px 0;margin-bottom:6px}
+.sigline b{display:inline-block;margin-left:8px;color:#ff8a8a;font-weight:700}
+.pset{border-top:1px solid var(--line);padding:12px 0}.pset h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 4px}.pset .row:first-of-type{border-top:0}
+.phd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.phd h2{margin:0}.phd button{min-height:40px;font-weight:700}
+dialog{max-height:88vh;overflow-y:auto}
 #setup .center{margin:auto 0;padding:8px 0}
 #setup .big{font-size:clamp(64px,min(26vw,13vh),150px);margin:0 0 14px}
 #setup .gobar{margin-top:0}
@@ -187,7 +192,7 @@ dialog h2{font-size:19px;margin:0 0 10px}
 dialog dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 6px;font-size:16px}
 dialog dt{color:var(--mute)}dialog dd{margin:0;text-align:right}
 dialog a{color:var(--ink)}
-dialog form button{width:100%;margin-top:12px}
+
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -213,7 +218,7 @@ dialog form button{width:100%;margin-top:12px}
 <body>
 
 <section id="setup" class="wrap">
-  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b><button class="info" id="info" aria-label="このアプリについて">i</button></div></div>
+  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b><button class="info" id="info" aria-label="設定">⚙︎</button></div></div>
   <div class="tabs" role="tablist" aria-label="使う場面">
     <button role="tab" id="tabN" aria-controls="ms">モーニングセミナー</button>
     <button role="tab" id="tabS" aria-controls="sh">シェア会</button>
@@ -236,25 +241,27 @@ dialog form button{width:100%;margin-top:12px}
     <button class="w" id="p10" aria-label="10秒増やす">＋10秒</button>
   </div>
   </div>
-  <details class="adv" id="sig"><summary>合図：<b id="sigsum"></b></summary>
+  <button class="sigline" id="sigline" aria-label="合図と録音の設定を開く"><span id="sigsum"></span><b id="recon" hidden>● 録音オン</b></button>
+  <div class="gobar"><button id="go">スタート</button></div>
+</section>
+
+<dialog id="prefs" aria-labelledby="pft">
+  <div class="phd"><h2 id="pft">設定</h2><form method="dialog"><button aria-label="閉じる">完了</button></form></div>
+  <div class="pset" id="sig"><h3>合図</h3>
   <div class="row"><label for="w1">注意（オレンジ）</label><select id="w1"></select></div>
   <div class="row"><label for="w2">最後（赤）</label><select id="w2"></select></div>
   <div class="row"><label id="sndl">合図の音</label><button class="sw" id="snd" aria-labelledby="sndl" aria-pressed="true"></button></div>
   <p class="note" style="text-align:left">マナーモード中は音が鳴りません。画面の色の変化で知らせます。</p>
-  </details>
-  <details class="adv" id="adv"><summary>講話の練習用（録音して文字起こし）</summary>
+  </div>
+  <div class="pset" id="adv"><h3>講話の練習用（録音して文字起こし）</h3>
   <p class="note" style="text-align:left">ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。OpenAIのAPIキーが必要です。</p>
   <div class="row"><label id="recl">録音して文字起こし</label><button class="sw" id="rec" aria-labelledby="recl" aria-pressed="false"></button></div>
   <div class="keyrow" id="keyrow" hidden>
     <input class="key" id="key" type="password" autocomplete="off" placeholder="OpenAI APIキー（sk-…）" aria-label="OpenAI APIキー">
     <p class="note" style="text-align:left">キーはこのiPhoneの中だけに保存します。録音は終了後にOpenAIへ送って文字起こしします（約90分まで）。</p>
   </div>
-  </details>
-  <div class="gobar"><button id="go">スタート</button></div>
-</section>
-
-<dialog id="about" aria-labelledby="abt">
-  <h2 id="abt">このアプリについて</h2>
+  </div>
+  <div class="pset"><h3>このアプリについて</h3>
   <dl>
     <dt>作成</dt><dd><a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a></dd>
     <dt>お問い合わせ</dt><dd><a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></dd>
@@ -262,7 +269,7 @@ dialog form button{width:100%;margin-top:12px}
     <dt>版</dt><dd id="aver"></dd>
   </dl>
   <p class="note" id="logNote">Web版は、使われ方を知るため匿名で利用回数を数えています（名前や話の中身は送りません）。</p>
-  <form method="dialog"><button>閉じる</button></form>
+  </div>
 </dialog>
 
 <section id="run" class="wrap" hidden>
@@ -338,7 +345,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v23';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v24';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -366,12 +373,12 @@ function drawSetup(){
   const sh=cfg.mode==='share';$('stepL').hidden=sh;$('stepS').hidden=!sh;
   $('ms').hidden=sh;$('sh').hidden=!sh;$('tabN').setAttribute('aria-selected',!sh);$('tabS').setAttribute('aria-selected',sh);
   $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'';
-  if(cfg.rec)$('adv').open=true;
+  $('recon').hidden=!cfg.rec;
   const opt=v=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
     return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
   $('w1').innerHTML=opt(cfg.w1s);$('w2').innerHTML=opt(cfg.w2s);
   const t=w=>w<60?w+'秒':w/60+'分';
-  $('sigsum').textContent='残り'+t(cfg.w1s)+'でオレンジ・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
+  $('sigsum').textContent='合図：残り'+t(cfg.w1s)+'でオレンジ・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
   $('snd').setAttribute('aria-pressed',cfg.sound);
   $('rec').setAttribute('aria-pressed',cfg.rec);$('keyrow').hidden=!cfg.rec||isApp();
   $('key').value=store.get('tt_key','');
@@ -386,8 +393,8 @@ function setTab(mode){if(cfg.mode===mode)return;
   const sv=cfg.saved||(cfg.saved={});sv[cfg.mode]={sec:cfg.sec,label:cfg.label,w1s:cfg.w1s,w2s:cfg.w2s};
   const o=sv[mode];if(o){Object.assign(cfg,{w1s:o.w1s,w2s:o.w2s});setSec(o.sec,o.label,mode)}
   else if(mode==='share')pick('share',1);else{cfg.w1s=300;cfg.w2s=60;setSec(900,'','normal')}}
-$('info').onclick=()=>{$('aver').textContent=VER;$('about').showModal()};
-$('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
+const openPrefs=()=>{$('aver').textContent=VER;$('prefs').showModal()};$('info').onclick=openPrefs;$('sigline').onclick=openPrefs;
+$('prefs').onclick=e=>{if(e.target===$('prefs'))$('prefs').close()};
 $('tabN').onclick=()=>setTab('normal');$('tabS').onclick=()=>setTab('share');
 {let x0=null,y0=0;const pr=$('presets');
  pr.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
@@ -483,7 +490,7 @@ async function schedAlerts(){
 if(isApp())setTimeout(async()=>{const N=plug('LocalNotifications');if(!N)return;notifAsked=true;
   try{const p=await N.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')await N.requestPermissions()}catch(e){}},600);
 if(isApp()){try{ // アプリ版の練習用は録音と聞き返しだけ
-  const d=$('adv');d.querySelector('summary').textContent='講話の練習用（録音）';
+  const d=$('adv');d.querySelector('h3').textContent='講話の練習用（録音）';
   d.querySelector('.note').textContent='ご自身の練習のための機能です。本番の会場で録音するときは、講話者と会場の了解を得てください。録音はこのiPhoneの中にだけ保存します。';
   $('recl').textContent='録音する';$('logNote').remove()}catch(e){}}
 
