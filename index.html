@@ -135,6 +135,42 @@ audio{width:100%;margin:4px 0 10px}
   .verdict{font-size:min(9vw,9vh)}
   .diff{font-size:min(20vw,24vh);margin:2px 0 10px}
 }
+
+/* 使いやすさ（tt-v21）：話す人は遠くから、進行係は手元で、初めての人は迷わず */
+.ms{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ms button{grid-column:span 2;font-size:16px;min-height:54px}
+.ms button:nth-child(-n+2){grid-column:span 3}
+.ms4{grid-template-columns:repeat(4,minmax(0,1fr))}.ms4 button,.ms4 button:nth-child(-n+2){grid-column:auto}
+.ms button small{font-size:14px;opacity:.8}
+.sec{font-size:14px}
+.step button{min-height:56px}
+#setup .credit{margin-bottom:12px}
+.gobar{position:sticky;bottom:0;margin-top:auto;padding:10px 0 2px;background:var(--bg);box-shadow:0 -12px 12px -4px var(--bg)}
+.gobar #go{margin:0;min-height:68px;font-size:24px}
+.lbl{font-size:clamp(22px,7vw,40px)}
+body.paused #rem{opacity:.45}
+.bar{height:16px;border-radius:8px;position:relative;
+ background:linear-gradient(90deg,#ffffff1f 0 var(--z1,80%),#ffb02e66 var(--z1,80%) var(--z2,95%),#ff4b4b80 var(--z2,95%) 100%)}
+.bar i{border-radius:8px;position:relative;z-index:1}
+.ctl{grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"m p pl" "e e e"}
+#minus{grid-area:m}#pp{grid-area:p}#plus{grid-area:pl}#end{grid-area:e}
+.ctl button{min-height:64px;font-size:19px}
+#pp{font-size:21px;background:#ffffff2e;border-color:#ffffff50}
+#end{min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border-color:#ff8a8a66}
+#end small{font-size:14px;opacity:.75}
+#end.hint small{font-size:0;opacity:1}#end.hint small::after{content:"押し続けてください";font-size:15px;font-weight:700}
+#next{min-height:60px;font-size:20px}
+.rbtn{grid-template-columns:1.4fr 1fr;margin:0 0 22px}
+.rbtn button{min-height:62px}
+@media (orientation:landscape) and (max-height:520px){
+ .ctl{grid-template-columns:1fr 1.5fr 1fr 1fr;grid-template-areas:"m p pl e"}
+ .ctl button,#end{min-height:44px;font-size:16px}
+ .bar{height:10px}
+ .gobar #go{min-height:52px;font-size:20px}
+}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.clk{color:var(--mute);font-size:16px}.clk b{color:var(--ink);font-size:24px;font-weight:600;margin-left:4px}
+.top{font-size:clamp(24px,7vw,36px)}.top b{font-weight:700}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -160,7 +196,7 @@ audio{width:100%;margin:4px 0 10px}
 <body>
 
 <section id="setup" class="wrap">
-  <h1>持ち時間</h1>
+  <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b></div></div>
   <p class="sec">モーニングセミナーの枠から選ぶ</p>
   <div class="ms" id="ms"></div>
   <p class="sec">シェア会の枠から選ぶ</p>
@@ -176,7 +212,6 @@ audio{width:100%;margin:4px 0 10px}
     <button class="w" id="m10" aria-label="10秒減らす">−10秒</button>
     <button class="w" id="p10" aria-label="10秒増やす">＋10秒</button>
   </div>
-  <button id="go">スタート</button>
   <details class="adv" id="sig"><summary>合図：<b id="sigsum"></b></summary>
   <div class="row"><label for="w1">注意（オレンジ）</label><select id="w1"></select></div>
   <div class="row"><label for="w2">最後（赤）</label><select id="w2"></select></div>
@@ -192,6 +227,7 @@ audio{width:100%;margin:4px 0 10px}
   </div>
   </details>
   <p class="credit">作成：<a href="https://ibashonoki-dx.jp/" target="_blank" rel="noopener">株式会社イバショの樹DX</a><br><span id="logNote">使われ方を知るため、匿名で利用回数を数えています（名前や話の中身は送りません）<br></span>お問い合わせ：<a href="mailto:info@ibashonoki-dx.jp">info@ibashonoki-dx.jp</a></p>
+  <div class="gobar"><button id="go">スタート</button></div>
 </section>
 
 <section id="run" class="wrap" hidden>
@@ -214,15 +250,19 @@ audio{width:100%;margin:4px 0 10px}
     <button id="minus">−1分</button>
     <button id="pp">一時停止</button>
     <button id="plus">＋1分</button>
-    <button id="end" aria-label="終了（長押し）">終了<i></i></button>
+    <button id="end" aria-label="終了（長押し）"><span>終了</span><small>長押し</small><i></i></button>
   </div>
 </section>
 
 <section id="result" class="wrap res" hidden>
-  <h2>結果</h2>
+  <div class="hd"><h2>結果</h2><div class="clk num">現在 <b class="nowc">--:--</b></div></div>
   <div class="verdict" id="rv">時間内</div>
   <div class="diff num" id="rd">0:00</div>
   <div class="lbl" id="rdl" style="margin:-12px 0 18px"></div>
+  <div class="rbtn">
+    <button id="again">もう一度</button>
+    <button id="back">設定に戻る</button>
+  </div>
   <div class="rnext" id="rnextw"><p class="sec">次の枠をすぐ始める</p><div class="ms" id="rnext"></div></div>
   <dl class="kv num" id="skv" hidden></dl>
   <p class="cmp" id="scmp" hidden></p>
@@ -233,10 +273,6 @@ audio{width:100%;margin:4px 0 10px}
     <dt>開始 → 終了</dt><dd id="rse">-</dd>
     <dt>一時停止していた時間</dt><dd id="rpa">-</dd>
   </dl>
-  <div class="rbtn">
-    <button id="back">設定に戻る</button>
-    <button id="again">もう一度</button>
-  </div>
   <div class="rev" id="rev" hidden>
     <h3>振り返り</h3>
     <p id="rstat"></p>
@@ -267,7 +303,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v20';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v21';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -564,7 +600,7 @@ function shareText(r){
 }
 
 function tick(){
-  const nowD=new Date();$('now').textContent=clock(nowD);
+  const nowD=new Date();$('now').textContent=clock(nowD);document.querySelectorAll('.nowc').forEach(x=>x.textContent=clock(nowD));
   if(!run)return;
   const now=nowD.getTime(),el=elapsed(now),r=run.dur-el,showH=run.dur>=3600000;
   $('eta').textContent=clock(new Date(now+Math.max(0,r)));
@@ -579,7 +615,8 @@ function tick(){
   $('next').hidden=!share();
   $('bar').style.width=Math.min(100,el/run.dur*100)+'%';
   $('minus').textContent=share()?'−10秒':'−1分';$('plus').textContent=share()?'＋10秒':'＋1分';
-  document.body.className=st;
+  document.body.className=st+(run.pauseAt?' paused':'');
+  const z=v=>Math.max(0,Math.min(100,100-v*1000/run.dur*100))+'%';$('bar').parentNode.style.setProperty('--z1',z(cfg.w1s));$('bar').parentNode.style.setProperty('--z2',z(cfg.w2s));
   $('paused').hidden=!run.pauseAt;$('pp').textContent=run.pauseAt?'再開':'一時停止';
   // 合図（走行中のみ）
   if(!run.pauseAt){
@@ -602,7 +639,7 @@ $('next').onclick=nextPerson;
 {let holdT=null;const endB=$('end');
 const cancel=()=>{clearTimeout(holdT);holdT=null;endB.classList.remove('hold')};
 endB.addEventListener('pointerdown',e=>{e.preventDefault();endB.classList.add('hold');holdT=setTimeout(()=>{cancel();finish()},400)});
-['pointerup','pointerleave','pointercancel'].forEach(t=>endB.addEventListener(t,()=>{if(holdT){cancel();endB.firstChild.textContent='長押しで終了';setTimeout(()=>endB.firstChild.textContent='終了',1500)}}));
+['pointerup','pointerleave','pointercancel'].forEach(t=>endB.addEventListener(t,()=>{if(holdT){cancel();endB.classList.add('hint');setTimeout(()=>endB.classList.remove('hint'),1500)}}));
 endB.addEventListener('contextmenu',e=>e.preventDefault());}
 $('scopy').onclick=async()=>{const r=store.get('tt_last',null);if(!r||!r.people)return;
   try{await navigator.clipboard.writeText(shareText(r));$('scopy').textContent='コピーしました'}catch(e){$('scopy').textContent='コピーできませんでした'}
