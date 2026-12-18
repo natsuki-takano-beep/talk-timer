@@ -171,6 +171,10 @@ body.paused #rem{opacity:.45}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .clk{color:var(--mute);font-size:16px}.clk b{color:var(--ink);font-size:24px;font-weight:600;margin-left:4px}
 .top{font-size:clamp(24px,7vw,36px)}.top b{font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0 10px;background:var(--chip);border:1px solid var(--line);border-radius:14px}
+.tabs button{min-height:46px;border:0;background:transparent;font-size:16px;white-space:nowrap;padding:0 4px;font-weight:600;color:var(--mute);border-radius:10px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -197,10 +201,15 @@ body.paused #rem{opacity:.45}
 
 <section id="setup" class="wrap">
   <div class="hd"><h1>持ち時間</h1><div class="clk num">現在 <b class="nowc">--:--</b></div></div>
-  <p class="sec">モーニングセミナーの枠から選ぶ</p>
-  <div class="ms" id="ms"></div>
-  <p class="sec">シェア会の枠から選ぶ</p>
-  <div class="ms ms4" id="sh"></div>
+  <div class="tabs" role="tablist" aria-label="使う場面">
+    <button role="tab" id="tabN" aria-controls="ms">モーニングセミナー</button>
+    <button role="tab" id="tabS" aria-controls="sh">シェア会</button>
+  </div>
+  <div id="presets">
+  <div class="ms" id="ms" role="tabpanel" aria-labelledby="tabN"></div>
+  <div class="ms ms4" id="sh" role="tabpanel" aria-labelledby="tabS"></div>
+  <p class="sec" id="tabnote"></p>
+  </div>
   <div class="big num" id="sbig"></div>
   <div class="step" id="stepL">
     <button id="m5" aria-label="5分減らす">−5分</button>
@@ -303,7 +312,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v21';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v22';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -326,9 +335,11 @@ function fmt(ms,showH){const s=Math.max(0,ms)/1000|0,h=s/3600|0,m=(s%3600)/60|0,
 /* ---- setup ---- */
 function drawSetup(){
   $('sbig').innerHTML=durHTML(cfg.sec);
-  const pb=(list,mode)=>list.map((p,i)=>`<button data-i="${i}" class="${cfg.mode===mode&&p.n===cfg.label&&p.s===cfg.sec?'on':''}">${p.n}<small>${durText(p.s)}</small></button>`).join('');
+  const pb=(list,mode)=>list.map((p,i)=>`<button data-i="${i}" class="${cfg.mode===mode&&p.n===cfg.label&&p.s===cfg.sec?'on':''}">${mode==='share'?'<b class="d1">'+durText(p.s)+'</b>':p.n+'<small>'+durText(p.s)+'</small>'}</button>`).join('');
   $('ms').innerHTML=pb(MS,'normal');$('sh').innerHTML=pb(SH,'share');
   const sh=cfg.mode==='share';$('stepL').hidden=sh;$('stepS').hidden=!sh;
+  $('ms').hidden=sh;$('sh').hidden=!sh;$('tabN').setAttribute('aria-selected',!sh);$('tabS').setAttribute('aria-selected',sh);
+  $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'枠を選ぶか、下の数字を増やし減らしして決めます';
   if(cfg.rec)$('adv').open=true;
   const opt=v=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
     return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
@@ -345,6 +356,15 @@ $('p1').onclick=()=>setSec(cfg.sec+60);$('p5').onclick=()=>setSec(cfg.sec+300);
 $('m10').onclick=()=>setSec(cfg.sec-10);$('p10').onclick=()=>setSec(cfg.sec+10);
 function pick(mode,i){if(mode==='share'){const p=SH[i];cfg.w1s=p.s<=30?10:30;cfg.w2s=p.s<=30?5:10;setSec(p.s,p.n,'share')}
   else{const p=MS[i];cfg.w1s=p.s<=300?120:300;cfg.w2s=60;setSec(p.s,p.n,'normal')}}
+function setTab(mode){if(cfg.mode===mode)return;
+  const sv=cfg.saved||(cfg.saved={});sv[cfg.mode]={sec:cfg.sec,label:cfg.label,w1s:cfg.w1s,w2s:cfg.w2s};
+  const o=sv[mode];if(o){Object.assign(cfg,{w1s:o.w1s,w2s:o.w2s});setSec(o.sec,o.label,mode)}
+  else if(mode==='share')pick('share',1);else{cfg.w1s=300;cfg.w2s=60;setSec(900,'','normal')}}
+$('tabN').onclick=()=>setTab('normal');$('tabS').onclick=()=>setTab('share');
+{let x0=null,y0=0;const pr=$('presets');
+ pr.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ pr.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)setTab(dx<0?'share':'normal')},{passive:true});}
 $('ms').onclick=e=>{const b=e.target.closest('button');if(b)pick('normal',+b.dataset.i)};
 $('sh').onclick=e=>{const b=e.target.closest('button');if(b)pick('share',+b.dataset.i)};
 $('w1').onchange=e=>{cfg.w1s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
