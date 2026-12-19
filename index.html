@@ -255,6 +255,7 @@ button:active{transform:scale(.95);filter:brightness(1.35)}
 #flash{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#000c;color:#fff;font-size:20px;font-weight:700;padding:14px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;white-space:nowrap}
 #flash.big{font-size:30px;padding:18px 30px;background:var(--blue)}
 #flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#lbl{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;font-size:clamp(18px,6.4vw,40px)}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -404,7 +405,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v31';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v32';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -732,7 +733,7 @@ function tick(){
   const remEl=$('rem');remEl.classList.toggle('h',showH||r<=-3600000);
   const st=r<=0?'over':r<=cfg.w2s*1000?'final':r<=cfg.w1s*1000?'warn':'';
   const tt=w=>w<60?w+'秒':w/60+'分';
-  const who=(run.label?run.label+'　':'')+(share()?(run.n||1)+'人目　':'');
+  const who=share()?(run.n||1)+'人目　':(run.label?run.label+'　':''); // シェア会は「n人目」だけ（1行に収める）
   const word=st==='over'?'超過':st==='final'?'最後の'+tt(cfg.w2s):st==='warn'?'まもなく終了':'残り';
   if(r>0)remEl.textContent=fmt(r+999,showH);else remEl.textContent='+'+fmt(-r,false);
   $('lbl').textContent=who+word;
