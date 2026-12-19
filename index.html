@@ -205,7 +205,7 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
 .dial{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px}
 .dial .big{margin:0}
 .pm{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:34px;line-height:1;background:#ffffff14;border:0;touch-action:none}
-.hold{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
+.dialhint{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
 .ms button{border-color:transparent;background:#ffffff0f}
 .tabs{border-color:transparent}
 /* C 文字と色 */
@@ -274,6 +274,23 @@ button:active{transform:scale(.95);filter:brightness(1.35)}
 #end small{opacity:1!important;font-weight:600!important;font-size:15px!important}
 #end .ic{color:#ff8a80}
 body.warn #end,body.final #end,body.over #end{background:#00000040!important;border-color:#ffffffb0!important;color:#fff}body.warn #end .ic,body.final #end .ic,body.over #end .ic{color:#fff}
+/* モーニングセミナーとシェア会でボタンの並びをそろえる（tt-v41）
+   縦：上から 終了 ／ −・＋ ／ いちばん下に主役（一時停止 か 次の人へ）
+   横：終了 ／ − ／ ＋ ／ 主役 */
+.ctl,.ctl:has(#next:not([hidden])){grid-template-columns:1fr 1fr;grid-template-areas:"e e" "m pl" "p p"}
+.ctl:has(#next:not([hidden])){grid-template-areas:"e e" "m pl" "n n"}
+.ctl:has(#next:not([hidden])) #pp{display:none}
+#end{height:48px;min-height:0!important;overflow:hidden;white-space:nowrap}
+#minus,#plus{height:58px;min-height:0!important}
+#pp,#next,.ctl:has(#next:not([hidden])) #next{height:76px;min-height:0!important}
+#end small{line-height:1}#end.hint small{font-size:0!important;line-height:1}
+#end.hint small::after{line-height:1}
+@media (orientation:landscape) and (max-height:520px){
+ .ctl{grid-template-columns:1.1fr 1fr 1fr 1.8fr!important;grid-template-areas:"e m pl p"!important}
+ .ctl:has(#next:not([hidden])){grid-template-areas:"e m pl n"!important}
+ #end,#minus,#plus,#pp,#next,.ctl:has(#next:not([hidden])) #next{height:46px}
+ #pp{flex-direction:row;gap:8px}#pp small{display:inline;font-size:15px}
+}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -315,7 +332,7 @@ body.warn #end,body.final #end,body.over #end{background:#00000040!important;bor
     <div class="big num" id="sbig" aria-live="polite"></div>
     <button class="pm" id="dp" aria-label="増やす">＋</button>
   </div>
-  <p class="hold" id="holdh"></p>
+  <p class="dialhint" id="holdh"></p>
   </div>
   <button class="sigline" id="sigline" aria-label="合図と録音の設定を開く"><span id="sigsum"></span><b id="recon" hidden>● 録音オン</b></button>
   <div class="gobar"><button id="go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><small>スタート</small></button></div>
@@ -423,7 +440,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v40';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v41';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
