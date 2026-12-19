@@ -440,7 +440,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v41';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v42';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -469,9 +469,9 @@ function drawSetup(){
   $('ms').hidden=sh;$('sh').hidden=!sh;$('tabN').setAttribute('aria-selected',!sh);$('tabS').setAttribute('aria-selected',sh);
   $('tabnote').textContent=sh?'1人ずつ「次の人へ」で交代、最後に全員分の結果':'';
   $('recon').hidden=!cfg.rec;
-  const opt=v=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
+  const opt=(v,k)=>{let l=WARNS.filter(w=>sh?w<=60:w>=60);l=k===1?l.slice(1):l.slice(0,-1);if(!l.includes(v))l=l.concat(v).sort((a,b)=>a-b);
     return l.map(w=>`<option value="${w}"${w===v?' selected':''}>残り ${w<60?w+' 秒':w/60+' 分'}</option>`).join('')};
-  $('w1').innerHTML=opt(cfg.w1s);$('w2').innerHTML=opt(cfg.w2s);
+  $('w1').innerHTML=opt(cfg.w1s,1);$('w2').innerHTML=opt(cfg.w2s,2);
   const t=w=>w<60?w+'秒':w/60+'分';
   $('sigsum').textContent='合図：残り'+t(cfg.w1s)+'でオレンジ・'+t(cfg.w2s)+'で赤・音'+(cfg.sound?'あり':'なし');
   $('snd').setAttribute('aria-pressed',cfg.sound);
@@ -502,8 +502,9 @@ $('tabN').onclick=()=>setTab('normal');$('tabS').onclick=()=>setTab('share');
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)setTab(dx<0?'share':'normal')},{passive:true});}
 $('ms').onclick=e=>{const b=e.target.closest('button');if(b)pick('normal',+b.dataset.i)};
 $('sh').onclick=e=>{const b=e.target.closest('button');if(b)pick('share',+b.dataset.i)};
-$('w1').onchange=e=>{cfg.w1s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
-$('w2').onchange=e=>{cfg.w2s=+e.target.value;store.set('tt_cfg',cfg);drawSetup()};
+// オレンジは必ず赤より前（残りが多い側）。逆になったらもう片方を1段ずらす
+$('w1').onchange=e=>{cfg.w1s=+e.target.value;if(cfg.w2s>=cfg.w1s)cfg.w2s=WARNS.filter(w=>w<cfg.w1s).pop()||cfg.w1s;store.set('tt_cfg',cfg);drawSetup()};
+$('w2').onchange=e=>{cfg.w2s=+e.target.value;if(cfg.w1s<=cfg.w2s)cfg.w1s=WARNS.find(w=>w>cfg.w2s)||cfg.w2s;store.set('tt_cfg',cfg);drawSetup()};
 $('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
 $('key').onchange=e=>store.set('tt_key',e.target.value.trim());
 $('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();cfg.mode==='share'?bell(1):beep(1)}};
