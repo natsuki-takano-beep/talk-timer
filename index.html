@@ -258,6 +258,14 @@ button:active{transform:scale(.95);filter:brightness(1.35)}
 #flash.big{font-size:30px;padding:18px 30px;background:var(--blue)}
 #flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #lbl{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;font-size:clamp(18px,6.4vw,40px)}
+/* 横向きのシェア会：ボタンを1列に（−／一時停止／＋／次の人へ／終了） */
+#next{grid-area:n;margin:0}
+.ctl:has(#next:not([hidden])){grid-template-areas:"n n n" "m p pl" "e e e"}
+@media (orientation:landscape) and (max-height:520px){
+ .ctl:has(#next:not([hidden])){grid-template-columns:.9fr 1fr .9fr 1.6fr 1.2fr;grid-template-areas:"m p pl n e"}
+ #run:has(#next:not([hidden])) #rem{font-size:min(33vw,36vh)}
+ #next{min-height:44px!important}
+}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -347,8 +355,8 @@ button:active{transform:scale(.95);filter:brightness(1.35)}
     <div><span>経過</span><b id="el">0:00</b></div>
     <div><span>持ち時間</span><b id="du">15:00</b></div>
   </div>
-  <button id="next" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.2v13.6a1 1 0 0 0 1.55.83L15 13.3V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.7L5.55 4.37A1 1 0 0 0 4 5.2z"/></svg><small>次の人へ</small></button>
   <div class="ctl">
+  <button id="next" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.2v13.6a1 1 0 0 0 1.55.83L15 13.3V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.7L5.55 4.37A1 1 0 0 0 4 5.2z"/></svg><small>次の人へ</small></button>
     <button id="minus">−1分</button>
     <button id="pp"><span id="ppi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg></span><small id="ppl">一時停止</small></button>
     <button id="plus">＋1分</button>
@@ -407,7 +415,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v35';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v36';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
