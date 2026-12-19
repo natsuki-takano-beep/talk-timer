@@ -249,6 +249,12 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
 .dial{grid-template-columns:76px 1fr 76px}
 .pm{width:76px;height:76px;font-size:40px;background:#ffffff1a}
 @media (orientation:landscape) and (max-height:520px){#end{min-height:44px}#run:has(#next[hidden]) #rem{font-size:min(33vw,38vh)}.sub{margin:2px 0 4px}}
+/* 押した手応え */
+button{transition:transform .08s,filter .08s,background-color .15s}
+button:active{transform:scale(.95);filter:brightness(1.35)}
+#flash{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#000c;color:#fff;font-size:20px;font-weight:700;padding:14px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;white-space:nowrap}
+#flash.big{font-size:30px;padding:18px 30px;background:var(--blue)}
+#flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -347,6 +353,8 @@ html.calm #run::after{content:"画面に触れると操作ボタンが出ます"
   </div>
 </section>
 
+<div id="flash" role="status" aria-live="assertive"></div>
+
 <section id="result" class="wrap res" hidden>
   <div class="hd"><h2>結果</h2><div class="clk num">現在 <b class="nowc">--:--</b></div></div>
   <div class="verdict" id="rv">時間内</div>
@@ -396,7 +404,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v30';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v31';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -527,6 +535,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---- iPhoneアプリ版だけの機能（Web版では何もしない） ---- */
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}} // アプリ版では文字起こし（外部送信）を使わない
 const plug=n=>{if(!isApp())return null;try{return (Capacitor.Plugins&&Capacitor.Plugins[n])||Capacitor.registerPlugin(n)}catch(e){return null}};
+/* 押したときの手応え：軽い振動（アプリ）と、画面中央の短い表示 */
+function tapFx(strong){const H=plug('Haptics');if(H){try{H.impact({style:strong?'MEDIUM':'LIGHT'})}catch(e){}}}
+function flash(t,big){const f=$('flash');f.textContent=t;f.className=big?'big':'';void f.offsetWidth;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),1100)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b.id!=='next'&&b.id!=='end')tapFx()},{passive:true});
 function buzz(k){const H=plug('Haptics');if(!H)return;try{k==='0'?H.notification({type:'ERROR'}):k==='w2'?H.notification({type:'WARNING'}):H.impact({style:'HEAVY'})}catch(e){}}
 let notifAsked=false;
 // 画面を消したり他のアプリに切り替えたりしても、合図の時刻に通知（音と振動）で知らせる。アプリを開いているときは出さない
@@ -561,10 +573,10 @@ function start(){
 }
 function show(){window.calmWake&&calmWake();$('result').hidden=true;$('setup').hidden=!!run;$('run').hidden=!run;if(!run){document.body.className='';drawSetup()}else tick()}
 function nextPerson(){if(!run)return;unlock();
-  const now=Date.now(),el=elapsed(now);if(el<2000)return; // 押し間違い（連打）は数えない
+  const now=Date.now(),el=elapsed(now);if(el<800){flash('もう少し待ってから押してください');return} // 連打は数えない
   (run.people=run.people||[]).push({el,dur:run.dur,pa:run.pausedAcc+(run.pauseAt?now-run.pauseAt:0)});
   Object.assign(run,{dur:run.base||run.dur,startAt:Date.now(),pausedAcc:0,pauseAt:0,fired:[],n:(run.n||1)+1});
-  try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}save();tick();schedAlerts()}
+  try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}save();tick();schedAlerts();tapFx(true);flash((run.n)+'人目 スタート',true)}
 function togglePause(){window.calmWake&&calmWake();
   if(!run)return;unlock();const now=Date.now();
   if(run.pauseAt){run.pausedAcc+=now-run.pauseAt;run.pauseAt=0;try{rec&&rec.state==='paused'&&rec.resume()}catch(e){}}
@@ -744,7 +756,7 @@ setInterval(tick,250);
 /* 集中モード：計測中は操作がないと3秒で操作ボタンを隠し、数字だけにする。画面に触れると戻る */
 {let calmT=null;const wake=()=>{document.documentElement.classList.remove('calm');clearTimeout(calmT);
   calmT=setTimeout(()=>{if(run&&!run.pauseAt&&!$('run').hidden)document.documentElement.classList.add('calm')},3000)};
- $('run').addEventListener('pointerdown',e=>{const was=document.documentElement.classList.contains('calm');wake();if(was){e.preventDefault();e.stopPropagation()}},true);
+ $('run').addEventListener('pointerdown',wake,true); // 隠れたボタンは押せない（pointer-events:none）ので、触れた操作はそのまま通す
  window.calmWake=wake;}
 
 $('go').onclick=start;
