@@ -269,6 +269,11 @@ button:active{transform:scale(.95);filter:brightness(1.35)}
  #run:has(#next:not([hidden])) #rem{font-size:min(33vw,36vh)}
  #next{min-height:44px!important}
 }
+/* 終了ボタンを見つけやすく（控えめだが、赤みの面で「止める場所」とわかる） */
+#end{background:#ff5a4f26!important;border:1.5px solid #ff8a80aa!important;color:#ffe3e0}
+#end small{opacity:1!important;font-weight:600!important;font-size:15px!important}
+#end .ic{color:#ff8a80}
+body.warn #end,body.final #end,body.over #end{background:#00000040!important;border-color:#ffffffb0!important;color:#fff}body.warn #end .ic,body.final #end .ic,body.over #end .ic{color:#fff}
 /* シェア会のまとめ */
 .cmp{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:12px 0 0}
 .cmp b{color:var(--ink);font-weight:600}
@@ -418,7 +423,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v39';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v40';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
