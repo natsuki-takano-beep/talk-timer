@@ -443,7 +443,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v53';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v55';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -786,10 +786,10 @@ function tick(){
   // 合図（走行中のみ）
   if(!run.pauseAt){
     const fire=(k,cond,f)=>{if(cond&&!run.fired.includes(k)){run.fired.push(k);save();f();buzz(k)}};
-    // 合図はモーニングセミナーもシェア会も卓上ベル：オレンジ＝チーン1回、赤＝2回、終了＝3回、超過は1分ごとに1回
-    fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>bell(1));
-    fire('w2',r<=cfg.w2s*1000&&r>0,()=>bell(2));
-    fire('0',r<=0,()=>bell(3));
+    // 合図はモーニングセミナーもシェア会も卓上ベル：オレンジ＝音なし（色と振動だけ）、赤＝チーン1回、時間切れ＝2回、超過は1分ごとに1回
+    fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>{});
+    fire('w2',r<=cfg.w2s*1000&&r>0,()=>bell(1));
+    fire('0',r<=0,()=>bell(2));
     if(r<0){const k='o'+Math.floor(-r/60000);fire(k,-r>=60000,()=>bell(1))}
   }
 }
