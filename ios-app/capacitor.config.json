@@ -4,10 +4,10 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#121417"
+    "backgroundColor": "#14213D"
   },
   "android": {
-    "backgroundColor": "#121417"
+    "backgroundColor": "#14213D"
   },
   "plugins": {
     "SystemBars": {
