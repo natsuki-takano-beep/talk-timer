@@ -12,7 +12,8 @@ sleep 8
 adb exec-out screencap -p > $OUT/01_home.png
 PID=$(adb shell pidof $PKG | tr -d '\r')
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
-timeout 25 node scripts/android-cdp.mjs tabS > $OUT/02_eval.txt 2>&1
+timeout 25 node scripts/android-cdp.mjs noaudio > $OUT/02_eval.txt 2>&1
+timeout 25 node scripts/android-cdp.mjs tabS >> $OUT/02_eval.txt 2>&1
 sleep 2
 adb exec-out screencap -p > $OUT/01b_share_tab.png
 timeout 25 node scripts/android-cdp.mjs start30 >> $OUT/02_eval.txt 2>&1
