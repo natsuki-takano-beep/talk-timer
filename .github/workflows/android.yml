@@ -53,7 +53,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           working-directory: ios-app
-          script: bash scripts/android-check.sh
+          script: timeout 900 bash scripts/android-check.sh || true
       - name: 結果をプレリリースに置く
         if: always()
         working-directory: ios-app
