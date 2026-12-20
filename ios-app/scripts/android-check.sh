@@ -3,6 +3,7 @@
 set -x
 OUT=check; mkdir -p $OUT
 PKG=jp.ibashonokidx.speechtimer
+adb logcat -c; (adb logcat -v time > $OUT/logcat_live.txt 2>&1 &)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb shell pm grant $PKG android.permission.RECORD_AUDIO
@@ -16,6 +17,7 @@ sleep 2
 adb exec-out screencap -p > $OUT/01b_share_tab.png
 timeout 25 node scripts/android-cdp.mjs start30 >> $OUT/02_eval.txt 2>&1
 sleep 2
+adb devices > $OUT/02_adb_devices.txt 2>&1
 adb exec-out screencap -p > $OUT/02_running.png
 # 前に出したまま「まもなく終了」(20秒後) まで待つ → 通知は出ないはず
 sleep 21
