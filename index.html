@@ -443,7 +443,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v47';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v48';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
@@ -510,7 +510,7 @@ $('w1').onchange=e=>{cfg.w1s=+e.target.value;if(cfg.w2s>=cfg.w1s)cfg.w2s=WARNS.f
 $('w2').onchange=e=>{cfg.w2s=+e.target.value;if(cfg.w1s<=cfg.w2s)cfg.w1s=WARNS.find(w=>w>cfg.w2s)||cfg.w2s;store.set('tt_cfg',cfg);drawSetup()};
 $('rec').onclick=()=>{cfg.rec=!cfg.rec;store.set('tt_cfg',cfg);drawSetup()};
 $('key').onchange=e=>store.set('tt_key',e.target.value.trim());
-$('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();cfg.mode==='share'?bell(1):beep(1)}};
+$('snd').onclick=()=>{cfg.sound=!cfg.sound;store.set('tt_cfg',cfg);drawSetup();if(cfg.sound){unlock();bell(1)}};
 
 /* ---- sound ---- */
 let ac=null;
@@ -786,10 +786,11 @@ function tick(){
   // 合図（走行中のみ）
   if(!run.pauseAt){
     const fire=(k,cond,f)=>{if(cond&&!run.fired.includes(k)){run.fired.push(k);save();f();buzz(k)}};
-    fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>beep(1));
-    fire('w2',r<=cfg.w2s*1000&&r>0,()=>share()?bell(1):beep(2));
-    fire('0',r<=0,()=>share()?bell(2):beep(1,true));
-    if(r<0){const k='o'+Math.floor(-r/60000);fire(k,-r>=60000,()=>beep(3))}
+    // 合図はモーニングセミナーもシェア会も卓上ベル：オレンジ＝チーン1回、赤＝2回、終了＝3回、超過は1分ごとに1回
+    fire('w1',r<=cfg.w1s*1000&&r>cfg.w2s*1000,()=>bell(1));
+    fire('w2',r<=cfg.w2s*1000&&r>0,()=>bell(2));
+    fire('0',r<=0,()=>bell(3));
+    if(r<0){const k='o'+Math.floor(-r/60000);fire(k,-r>=60000,()=>bell(1))}
   }
 }
 const PLAY_I='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',PAUSE_I='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg>';
