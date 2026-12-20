@@ -177,7 +177,7 @@ body.paused #rem{opacity:.45}
 #presets{touch-action:pan-y}.ms .d1{font-size:20px;font-weight:600}#presets .sec{margin:0 0 6px}
 .info{min-height:40px;padding:0 12px 0 8px;margin-left:10px;border-radius:20px;font-size:15px;font-weight:600;color:var(--ink);vertical-align:2px}.info span{font-size:18px;margin-right:3px}
 .sigline{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--mute);font-size:15px;padding:4px 0;margin-bottom:6px}
-.sigline #sigsum::after{content:'変更 ›';margin-left:10px;padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:13px}
+.sigline #sigsum::after{content:'変更 ›';display:inline-block;white-space:nowrap;margin-left:10px;padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:13px}
 .sigline b{display:inline-block;margin-left:8px;color:#ff8a8a;font-weight:700}
 .pset{border-top:1px solid var(--line);padding:12px 0}.pset h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 4px}.pset .row:first-of-type{border-top:0}
 .phd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.phd h2{margin:0}.phd button{min-height:40px;font-weight:700}
@@ -441,7 +441,7 @@ const durHTML=s=>{const m=s/60|0,x=s%60;return !m?x+'<small>秒</small>':!x?m+'<
 const share=()=>!!(run&&run.mode==='share');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---- 利用の計測（匿名の端末番号・スタート日時・版だけ。名前や話の中身は送らない） ---- */
-const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v43';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyxz_l2Av8LRBonjszSFAix_MUwqAAsTfM-tR7k245sA4JEK52RTi6jCR2AI-25QldT6g/exec',VER='tt-v46';
 function devId(){let id=store.get('tt_id','');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('tt_id',id)}return id}
 function logStart(){if(isApp())return;const q=store.get('tt_q',[]);q.push({t:new Date().toISOString(),v:VER});store.set('tt_q',q.slice(-500));flushLog()}
 let flushing=false;
