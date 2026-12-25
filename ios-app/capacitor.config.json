@@ -1,6 +1,6 @@
 {
   "appId": "jp.ibashonokidx.speechtimer",
-  "appName": "残り時間タイマー",
+  "appName": "講話タイマー",
   "webDir": "www",
   "ios": { "contentInset": "never", "backgroundColor": "#14213D" }
 }
